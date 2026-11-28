@@ -91,11 +91,13 @@ const nextStep=c=>{const st=stepsOf(c);const j=st.findIndex((s,k)=>!c.done.inclu
 const nextStage=c=>STG[sIdx(c.st)+1];
 
 /* ---------- الحالة ---------- */
-const F={b:"",st:"",q:"",mine:false,of:"",nat:"",ow:"",ball:"",sort:"pri",more:false};
+const F={b:"",st:"",step:"",q:"",mine:false,of:"",nat:"",ow:"",ball:"",sort:"pri",more:false};
+const SEL=new Set();let BK2=null,UNDO=null;
+const waitAt=c=>{const ns=nextStep(c);return ns?ns[0][0]:"ready"};
 let OPEN=null,DT={ch:"call",to:"",tx:"",nx:"",ball:"",ask:""},SET=null,FLASH="";
 const filt=()=>C.filter(c=>
  (!F.b||(F.b==="late"?lateArr(c):F.b==="stage"?overStage(c):F.b==="near"?near(c):fuDue(c)))
- &&(!F.st||c.st===F.st)&&(!F.mine||c.ow===ME)&&(!F.of||c.of===F.of)&&(!F.nat||c.nat===F.nat)&&(!F.ow||c.ow===F.ow)&&(!F.ball||c.ball===F.ball)
+ &&(!F.st||c.st===F.st)&&(!F.st||!F.step||waitAt(c)===F.step)&&(!F.mine||c.ow===ME)&&(!F.of||c.of===F.of)&&(!F.nat||c.nat===F.nat)&&(!F.ow||c.ow===F.ow)&&(!F.ball||c.ball===F.ball)
  &&(!F.q||(c.id+c.cl+c.maid+c.of+c.ph).toLowerCase().includes(F.q.toLowerCase())))
  .sort((a,b)=>F.sort==="stage"?b.ds-a.ds:F.sort==="contract"?b.dc-a.dc:score(b)-score(a));
 
@@ -131,7 +133,7 @@ const fbar=()=>{const offs=Object.keys(OFF),nats=uniq(C.map(c=>c.nat)),ows=uniq(
  <div class="rf-fbtn"><button class="rf-mine${F.mine?" on":""}" data-rf-mine>${X(F.mine?"check-square":"square")}عقودي بس</button>${B("ghost sm",F.more?"chevron-up":"sliders-horizontal",F.more?"أقل":"فلاتر أكتر",'data-rf-more=""')}</div></div>`};
 
 const chips=()=>{const a=[];
- if(F.b)a.push(["b",BK.find(b=>b[0]===F.b)[3]]);if(F.st)a.push(["st","مرحلة: "+sLbl(F.st)]);if(F.mine)a.push(["mine","عقودي"]);
+ if(F.b)a.push(["b",BK.find(b=>b[0]===F.b)[3]]);if(F.st)a.push(["st","مرحلة: "+sLbl(F.st)]);if(F.st&&F.step)a.push(["step",F.step==="ready"?"جاهز للنقل":"واقف عند: "+F.step]);if(F.mine)a.push(["mine","عقودي"]);
  if(F.of)a.push(["of",F.of]);if(F.ball)a.push(["ball","الكرة عند: "+BALL[F.ball][0]]);if(F.nat)a.push(["nat",F.nat]);if(F.ow)a.push(["ow",F.ow]);if(F.q)a.push(["q","«"+F.q+"»"]);
  return a.length?`<div class="rf-chips">${a.map(x=>`<button data-rf-x="${x[0]}">${esc(x[1])}${X("x")}</button>`).join("")}<button class="clr" data-rf-x="all">مسح الكل</button></div>`:""};
 
@@ -142,12 +144,13 @@ const timeCell=c=>{const l=lim(c),pc=Math.min(100,Math.round(c.ds/l*100)),cls=ov
 const fuTag=c=>c.fu==="o"?`<span class="tag r">${X("alarm-clock")}المتابعة فاتت</span>`:c.fu==="t"?`<span class="tag a">${X("phone-call")}متابعة النهارده</span>`:c.fu==="m"?`<span class="tag n">${X("calendar")}متابعة بكرة</span>`:c.fu?`<span class="tag n">${X("calendar")}متابعة ${esc(c.fu)}</span>`:"";
 const nextCell=c=>{const st=stepsOf(c),ns=nextStep(c),left=reqLeft(c);
  return `<div class="rf-next">${ns?`<small>فاضل</small><b>${esc(ns[0][0])}</b>`:`<small>الخطوات</small><b class="g">${X("check")}كلها خلصت</b>`}
- <span class="prog"><span class="num">${c.done.length}/${st.length}</span>${st.map((s,j)=>`<i class="${c.done.includes(j)?"d":s[1]?"":"opt"}"></i>`).join("")}</span>
+ <span class="rf-pills" data-rf-stop><span class="num">${c.done.length}/${st.length}</span>${st.map((s,j)=>{const d=c.done.includes(j),nx=ns&&ns[1]===j;return `<button class="${d?"d":""}${nx?" nx":""}${s[1]?"":" opt"}" data-rf-pill="${c.id}:${j}" title="${esc(s[0])}${s[1]?"":" (اختيارية)"} — ${d?"دوس للإلغاء":"دوس لو خلصت"}">${d?X("check"):j+1}</button>`}).join("")}</span>
  <span class="ball b-${c.ball}">${X(BALL[c.ball][1])}الكرة عند ${BALL[c.ball][0]}</span>${!left.length&&nextStage(c)?`<span class="tag g">جاهز للنقل لـ${nextStage(c)[1]}</span>`:""}</div>`};
 
 const row=c=>{const ns=nextStep(c),left=reqLeft(c),nx=nextStage(c),pr=lateArr(c)||overStage(c)?"r":near(c)||fuDue(c)?"a":"";
  const last=c.log[c.log.length-1];
- return `<div class="rf-row ${pr}" data-rf-open="${c.id}">
+ return `<div class="rf-row ${pr}${SEL.has(c.id)?" sel":""}" data-rf-open="${c.id}">
+ <label class="c0 rf-ck" data-rf-stop title="اختيار للتحديث الجماعي"><input type="checkbox" data-rf-sel="${c.id}"${SEL.has(c.id)?" checked":""}></label>
  <div class="c1"><a href="#" data-go="contractShow" class="num rf-cn" data-rf-stop>${c.id}</a><b>${esc(c.cl)}</b><small class="num" dir="ltr">${c.ph}</small></div>
  <div class="c2"><span class="rf-av">${X("user-round")}</span><div><b>${esc(c.maid)}</b><small>${c.nat} · ${esc(c.of)}</small><small>المسؤول: ${esc(c.ow)}</small></div></div>
  <div class="c3">${path(c)}${timeCell(c)}</div>
@@ -161,6 +164,53 @@ const row=c=>{const ns=nextStep(c),left=reqLeft(c),nx=nextStage(c),pr=lateArr(c)
    <button class="icon-btn" title="تواصل مع العميل" data-rf-c="client:${c.id}">${X("message-circle")}</button>
    <button class="icon-btn" title="ملاحظة متابعة" data-rf-c="in:${c.id}">${X("notebook-pen")}</button></span></div></div>`};
 
+/* ---------- خطوات المرحلة المختارة (المراحل الفرعية) ---------- */
+const stepPanel=()=>{if(!F.st)return "";const L=C.filter(c=>c.st===F.st),all=STEPS[F.st]||[],nx=STG[sIdx(F.st)+1];
+ const colsOwn=all.map(s=>({s,W:L.filter(c=>{const n=nextStep(c);return n&&n[0]===s})}));
+ const ready=L.filter(c=>!nextStep(c));
+ return `<div class="card rf-sp"><div class="card-h"><div><h3>خطوات «${sLbl(F.st)}» — كل عقد واقف فين</h3><p>الرقم = عقود الخطوة دي هي الجاية عندهم. «عرض» يفلتر القايمة، و«اختيار» يحددهم للتحديث الجماعي.</p></div><button class="icon-btn" title="إغلاق" data-rf-x="st">${X("x")}</button></div>
+ <div class="rf-spl">${colsOwn.map((o,i)=>{const on=F.step===o.s[0];
+  return `<div class="rf-sc${on?" on":""}${o.W.length?"":" zero"}"><span class="no num">${i+1}</span><b>${esc(o.s[0])}</b><small>${o.s[1]?"إلزامية":"اختيارية"}${o.s[3]?" · "+o.s[3].join(" و")+" بس":""}${o.s[2]?` · ${X(o.s[2]==="wa"?"message-circle":"message-square")}بتبلّغ العميل`:""}</small><em class="num">${o.W.length}</em>
+  <span class="ac">${o.W.length?`<button class="btn btn-ghost sm" data-rf-step="${esc(o.s[0])}">${X("filter")}عرض</button><button class="btn btn-ghost sm" data-rf-pick="${o.W.map(c=>c.id).join(",")}">${X("list-checks")}اختيار</button>`:`<span class="z">مفيش عقود هنا</span>`}</span></div>`}).join(`<span class="rf-arr">${X("chevron-left")}</span>`)}
+  <span class="rf-arr">${X("chevron-left")}</span><div class="rf-sc ready${F.step==="ready"?" on":""}${ready.length?"":" zero"}"><span class="no">${X("check-check")}</span><b>جاهز للنقل${nx?" لـ"+nx[1]:""}</b><small>كل الخطوات خلصت</small><em class="num">${ready.length}</em>
+  <span class="ac">${ready.length?`<button class="btn btn-ghost sm" data-rf-step="ready">${X("filter")}عرض</button><button class="btn btn-primary sm" data-rf-pick="${ready.map(c=>c.id).join(",")}" data-rf-then="move">${X("arrow-left")}نقلهم</button>`:`<span class="z">لسه</span>`}</span></div></div></div>`};
+
+/* ---------- التحديث الجماعي ---------- */
+const selC=()=>C.filter(c=>SEL.has(c.id));
+const bulkBar=()=>SEL.size?`<div class="rf-bulk"><b><span class="num">${SEL.size}</span> عقد مختار</b>
+ <button data-rf-bk="step">${X("check-check")}<span>تمت خطوة</span></button><button data-rf-bk="move">${X("arrow-left")}<span>نقل للمرحلة الجاية</span></button><button data-rf-bk="follow">${X("phone-call")}<span>تسجيل متابعة</span></button><button data-rf-bk="office">${X("send")}<span>مراسلة المكاتب</span></button><button data-rf-bk="owner">${X("user-cog")}<span>تغيير المسؤول</span></button>
+ <button class="x" data-rf-unsel title="إلغاء الاختيار">${X("x")}</button></div>`:"";
+const OWNERS=["علي ناصر","أحمد يوسف","هند الشمري","سارة القحطاني","خالد المطيري"];
+const bkStepOpts=L=>{const m=new Map();L.forEach(c=>{const st=stepsOf(c);st.forEach((s,j)=>{if(c.done.includes(j))return;const k=c.st+"|"+s[0];if(!m.has(k))m.set(k,{st:c.st,n:s[0],ids:[]});m.get(k).ids.push(c.id)})});return [...m.values()].sort((a,b)=>sIdx(a.st)-sIdx(b.st)||b.ids.length-a.ids.length)};
+const officeMsg=(o,L)=>`Dear ${o},\nKindly send us an update on the following files:\n${L.map((c,i)=>`${i+1}. ${c.id} — ${EN[c.st]} stage, ${c.ds} days${nextStep(c)?" (pending: "+(c.st==="tazker"?"ticket booking":c.st==="taffez"?"visa stamping":"next step")+")":""}`).join("\n")}\nPlease confirm the expected date for each one.\nThank you.`;
+const bulkM=()=>{const L=selC(),m=BK2.mode;const head=(t,p)=>`<div class="drawer-h"><div><h3>${t}</h3><p>${p}</p></div><button class="icon-btn" data-rf-bclose>${X("x")}</button></div>`;
+ const foot=(n,lbl,dis)=>`<div class="rf-bfoot"><button class="btn btn-primary" data-rf-bapply ${dis?"disabled":""}>${X("check")}${lbl} · <span class="num">${n}</span></button><button class="btn btn-ghost" data-rf-bclose>إلغاء</button></div>`;
+ const pv=(rows)=>`<div class="rf-pv">${rows.map(r=>`<div class="${r[2]}"><span class="num">${r[0]}</span><span>${r[1]}</span></div>`).join("")}</div>`;
+ if(m==="step"){const O=bkStepOpts(L),sel=O.find(o=>o.st+"|"+o.n===BK2.step);
+  const rows=sel?L.map(c=>sel.ids.includes(c.id)?[c.id,`هتتعلّم «${esc(sel.n)}»`,"ok"]:[c.id,c.st!==sel.st?`في «${sLbl(c.st)}» — مالهوش الخطوة دي`:"الخطوة دي خلصت قبل كده","skip"]):[];
+  return head("تمت خطوة لكذا عقد",`اختار الخطوة اللي خلصت. الرقم جنبها = كام عقد من الـ${L.length} مستنيها.`)+`<div class="rf-dw">
+  <div class="rf-opts">${O.map(o=>`<button class="${BK2.step===o.st+"|"+o.n?"on":""}" data-rf-bo="${esc(o.st+"|"+o.n)}"><span class="rd"></span><span class="t"><b>${esc(o.n)}</b><small>${sLbl(o.st)}</small></span><em class="num">${o.ids.length}/${L.length}</em></button>`).join("")||`<p class="none">كل خطوات العقود المختارة خلصت.</p>`}</div>
+  ${sel?`<h4>المراجعة</h4>${pv(rows)}`:""}</div>`+foot(sel?sel.ids.length:0,"تطبيق",!sel)}
+ if(m==="move"){const ok=L.filter(c=>nextStage(c)&&!reqLeft(c).length),no=L.filter(c=>!ok.includes(c));
+  return head("نقل للمرحلة الجاية",`<b class="num">${ok.length}</b> جاهزين للنقل${no.length?` و<b class="num">${no.length}</b> هيتسابوا لأن خطواتهم الإلزامية ما خلصتش`:""}.`)+`<div class="rf-dw">${pv(ok.map(c=>[c.id,`من «${sLbl(c.st)}» لـ«${nextStage(c)[1]}»`,"ok"]).concat(no.map(c=>[c.id,nextStage(c)?`ناقص: ${esc(reqLeft(c).map(x=>x[0][0]).join("، "))}`:"آخر مرحلة","skip"])))}
+  ${no.length?`<p class="hint">${X("info")}اللي اتساب يفضل مختار بعد النقل، فتقدر تعلّم خطواته وتنقله.</p>`:""}</div>`+foot(ok.length,"نقل",!ok.length)}
+ if(m==="follow"){return head("تسجيل متابعة لكذا عقد",`نفس الملاحظة هتتسجل على الـ${L.length} عقد، وكل عقد هيرجع يظهر يوم الموعد.`)+`<div class="rf-dw"><div class="rf-form">
+  <div class="seg">${Object.entries(TO).map(([k,v])=>`<button class="${BK2.to===k?"on":""}" data-rf-bto="${k}">${v}</button>`).join("")}</div>
+  <div class="seg">${Object.entries(CHN).map(([k,v])=>`<button class="${BK2.ch===k?"on":""}" data-rf-bch="${k}">${X(v[1])}${v[0]}</button>`).join("")}</div>
+  <textarea data-rf-btx rows="4" placeholder="مثلاً: المكتب قال كل الحجوزات هتوصل الأسبوع الجاي">${esc(BK2.tx)}</textarea>
+  <label>المتابعة الجاية</label><div class="seg">${[["m","بكرة"],["3 أيام","بعد 3 أيام"],["أسبوع","بعد أسبوع"],["","من غير موعد"]].map(o=>`<button class="${BK2.nx===o[0]?"on":""}" data-rf-bnx="${o[0]}">${o[1]}</button>`).join("")}</div>
+  <label>الكرة دلوقتي عند</label><div class="seg"><button class="${!BK2.ball?"on":""}" data-rf-bball="">زي ما هي</button>${Object.entries(BALL).map(([k,v])=>`<button class="${BK2.ball===k?"on":""}" data-rf-bball="${k}">${v[0]}</button>`).join("")}</div></div>
+  <h4>هتتسجل على</h4>${pv(L.map(c=>[c.id,esc(c.maid)+" · "+sLbl(c.st),"ok"]))}</div>`+foot(L.length,"تسجيل",false)}
+ if(m==="office"){const G={};L.forEach(c=>{(G[c.of]=G[c.of]||[]).push(c)});
+  return head("مراسلة المكاتب",`رسالة واحدة لكل مكتب فيها كل عقوده المختارة (${Object.keys(G).length} مكتب). عدّل أي رسالة قبل الإرسال.`)+`<div class="rf-dw">${Object.entries(G).map(([o,l])=>`<div class="rf-om"><div class="h"><b>${esc(o)}</b><small><span class="num">${l.length}</span> عقد · واتساب المكتب</small></div><textarea dir="ltr" rows="${Math.min(10,l.length+5)}" data-rf-bom="${esc(o)}">${esc(BK2.msg[o]??officeMsg(o,l))}</textarea></div>`).join("")}
+  <p class="hint">${X("info")}بعد الإرسال هيتسجل على كل عقد «مراسلة المكتب»، والكرة تبقى عند المكتب، والمتابعة الجاية بكرة.</p></div>`+foot(Object.keys(G).length,"إرسال للمكاتب",false)}
+ if(m==="owner"){return head("تغيير المسؤول",`الموظف الجديد هيبقى مسؤول عن الـ${L.length} عقد، وهيوصله إشعار بالقايمة.`)+`<div class="rf-dw"><div class="rf-opts">${OWNERS.map(o=>`<button class="${BK2.ow===o?"on":""}" data-rf-bow="${o}"><span class="rd"></span><span class="t"><b>${o}</b><small>مسؤول عن ${C.filter(c=>c.ow===o).length} عقد دلوقتي</small></span></button>`).join("")}</div>
+  ${BK2.ow?`<h4>المراجعة</h4>${pv(L.map(c=>c.ow===BK2.ow?[c.id,"هو المسؤول أصلاً","skip"]:[c.id,`من ${esc(c.ow)} لـ${esc(BK2.ow)}`,"ok"]))}`:""}</div>`+foot(BK2.ow?L.filter(c=>c.ow!==BK2.ow).length:0,"تغيير",!BK2.ow)}
+ return ""};
+const openB=m=>{BK2={mode:m,step:"",to:"office",ch:"wa",tx:"",nx:"m",ball:"",ow:"",msg:{}};if(m==="step"){const O=bkStepOpts(selC());if(O.length)BK2.step=O[0].st+"|"+O[0].n}
+ document.querySelectorAll("[data-rf-bp]").forEach(e=>e.remove());document.body.insertAdjacentHTML("beforeend",`<div class="drawer-ov rf-ov" data-rf-bp><div class="drawer rf-modal">${bulkM()}</div></div>`);ico()};
+const closeB=()=>{document.querySelectorAll("[data-rf-bp]").forEach(e=>e.remove());BK2=null};
+
 const offices=()=>{const rows=Object.entries(OFF).map(([o,[nat,rate]])=>{const L=C.filter(c=>c.of===o),la=L.filter(lateArr).length,pre=L.filter(c=>c.st!=="arrival");
   return [o,nat,rate,L.length,la,L.filter(c=>c.ball==="office").length,pre.length?Math.round(pre.reduce((m,c)=>m+c.dc,0)/pre.length):0]}).sort((a,b)=>b[4]-a[4]||a[2]-b[2]);
  return `<div class="card rf-off"><div class="card-h"><div><h3>المكاتب الخارجية</h3><p>مين عنده تأخير، ونسبة التزامه بمدة الوصول (arrival_duration_commitment_rate)</p></div></div>
@@ -170,12 +220,12 @@ const offices=()=>{const rows=Object.entries(OFF).map(([o,[nat,rate]])=>{const L
 
 S.rcFollow=()=>{const L=filt();
  return `${HEAD("متابعة العقود","إيه المتأخر، وإيه الواقف في مرحلة، وإيه الخطوة الجاية لكل عقد قبل ما العاملة توصل وتتسلم.",B("ghost","file-spreadsheet","تصدير")+B("ghost","file-text","كل العقود",'data-go="contracts"'))}
- ${FLASH?`<div class="rf-flash">${X("check-circle-2")}<span>${FLASH}</span></div>`:""}
- ${hero()}${buckets()}${board()}${fbar()}${chips()}
- <div class="rf-lh"><b>${L.length?`<span class="num">${L.length}</span> عقد`:"مفيش عقود"}</b><small>${F.sort==="pri"?"مترتبة: المتأخر وصول، وبعده اللي عدّى مدة مرحلته، وبعده المتابعات":"مترتبة "+(F.sort==="stage"?"بالأقدم في المرحلة":"بالأقدم من التعاقد")}</small></div>
+ ${FLASH?`<div class="rf-flash">${X("check-circle-2")}<span>${FLASH}</span>${UNDO?`<button class="btn btn-ghost sm" data-rf-undo>${X("undo-2")}تراجع</button>`:""}</div>`:""}
+ ${hero()}${buckets()}${board()}${stepPanel()}${fbar()}${chips()}
+ <div class="rf-lh">${L.length?`<label class="rf-ck all"><input type="checkbox" data-rf-all${L.every(c=>SEL.has(c.id))?" checked":""}><span>اختيار الـ<span class="num">${L.length}</span> الظاهرين</span></label>`:""}<b>${L.length?`<span class="num">${L.length}</span> عقد`:"مفيش عقود"}</b><small>${F.sort==="pri"?"مترتبة: المتأخر وصول، وبعده اللي عدّى مدة مرحلته، وبعده المتابعات":"مترتبة "+(F.sort==="stage"?"بالأقدم في المرحلة":"بالأقدم من التعاقد")}</small></div>
  <div class="card flush rf-list">${L.length?L.map(row).join(""):`<div class="rf-empty">${X("party-popper")}<b>مفيش عقود بالفلاتر دي</b><small>جرّب تمسح الفلاتر أو تختار مرحلة تانية.</small><button class="btn btn-ghost sm" data-rf-x="all">مسح الفلاتر</button></div>`}
  ${L.length?PAGER(`عرض ${L.length} من ${C.length} عقداً`):""}</div>
- ${offices()}`};
+ ${offices()}${bulkBar()}`};
 
 /* ---------- درج العقد ---------- */
 const TPL={office:c=>`Dear ${c.of},\nKindly send us an update on the worker of contract ${c.id}. The file has been in the ${EN[c.st]} stage for ${c.ds} days and is now ${c.dc} days from the contract date.\nPlease confirm the expected date for the next step.\nThank you.`,
@@ -209,7 +259,8 @@ const drawer=()=>{const c=C.find(x=>x.id===OPEN);if(!c)return "";const st=stepsO
 const ico=()=>{if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}})};
 const re=()=>{const pg=document.querySelector("#app .page");if(pg&&window.CERP_PAGE==="rcFollow"){const y=scrollY;pg.innerHTML=S.rcFollow();scrollTo(0,y)}
  const dw=document.querySelector("[data-rf-dw] .drawer");if(dw){const sc=dw.querySelector(".rf-dw")?.scrollTop||0;dw.innerHTML=drawer();const n=dw.querySelector(".rf-dw");if(n)n.scrollTop=sc}
- const sm=document.querySelector("[data-rf-sm] .rf-modal");if(sm)sm.innerHTML=setM();ico()};
+ const sm=document.querySelector("[data-rf-sm] .rf-modal");if(sm)sm.innerHTML=setM();
+ const bp=document.querySelector("[data-rf-bp] .rf-modal");if(bp&&BK2){const sc=bp.querySelector(".rf-dw")?.scrollTop||0;bp.innerHTML=bulkM();const n=bp.querySelector(".rf-dw");if(n)n.scrollTop=sc}ico()};
 const openD=(id,to)=>{OPEN=id;const c=C.find(x=>x.id===id);DT={ch:to==="office"||to==="client"?"wa":"call",to:to||"office",tx:to?TPL[to](c):"",nx:"m",ball:"",ask:""};
  if(to==="in"){DT.ch="note";DT.tx=""}
  document.querySelectorAll("[data-rf-dw]").forEach(e=>e.remove());
@@ -231,14 +282,38 @@ Object.assign(T,{rcFollow:{ar:"متابعة العقود",en:"Contract follow-up
 Object.keys(S).forEach(k=>{screens[k]=S[k]});
 
 if(!window.__rf){window.__rf=1;
- const flash=m=>{FLASH=m;re();clearTimeout(window.__rfT);window.__rfT=setTimeout(()=>{FLASH="";re()},3200)};
+ const flash=(m,undo)=>{FLASH=m;if(!undo)UNDO=null;re();clearTimeout(window.__rfT);window.__rfT=setTimeout(()=>{FLASH="";UNDO=null;re()},undo?9000:3200)};
+ const snap=()=>JSON.stringify(C);
  document.addEventListener("click",e=>{if(window.CERP_PAGE!=="rcFollow")return;const t=e.target,c=s=>t.closest(s);let x;
   if((x=c("[data-rf-b]"))){F.b=F.b===x.dataset.rfB?"":x.dataset.rfB;re();return}
-  if((x=c("[data-rf-st]"))){F.st=F.st===x.dataset.rfSt?"":x.dataset.rfSt;re();return}
+  if((x=c("[data-rf-st]"))){F.st=F.st===x.dataset.rfSt?"":x.dataset.rfSt;F.step="";re();if(F.st)document.querySelector(".rf-sp")?.scrollIntoView({behavior:"smooth",block:"nearest"});return}
+  if((x=c("[data-rf-step]"))){const v=x.dataset.rfStep;F.step=F.step===v?"":v;re();return}
+  if((x=c("[data-rf-pick]"))){x.dataset.rfPick.split(",").filter(Boolean).forEach(id=>SEL.add(id));re();if(x.dataset.rfThen)openB(x.dataset.rfThen);return}
+  if((x=c("[data-rf-pill]"))){const[id,j]=x.dataset.rfPill.split(":");const cc=C.find(z=>z.id===id),k=cc.done.indexOf(+j),nm=stepsOf(cc)[+j];if(k>-1){cc.done.splice(k,1);flash(`اتلغت «${nm[0]}» في ${id}`)}else{cc.done.push(+j);cc._just=1;flash(`خلصت «${nm[0]}» في ${id}${nm[2]?" · اتبعت للعميل "+(nm[2]==="wa"?"واتساب":"SMS"):""}`)}return}
+  if(c("[data-rf-undo]")){if(UNDO){C=JSON.parse(UNDO);UNDO=null;FLASH="";flash("اترجع التحديث الجماعي")}return}
+  if(c("[data-rf-unsel]")){SEL.clear();re();return}
+  if((x=c("[data-rf-bk]"))){openB(x.dataset.rfBk);return}
+  if(c("[data-rf-bclose]")||t.matches("[data-rf-bp]")){closeB();return}
+  if(BK2){
+   if((x=c("[data-rf-bo]"))){BK2.step=x.dataset.rfBo;re();return}
+   if((x=c("[data-rf-bto]"))){BK2.to=x.dataset.rfBto;if(BK2.to==="in")BK2.ch="note";else if(BK2.ch==="note")BK2.ch="wa";re();return}
+   if((x=c("[data-rf-bch]"))){BK2.ch=x.dataset.rfBch;if(BK2.ch==="note")BK2.to="in";re();return}
+   if((x=c("[data-rf-bnx]"))){BK2.nx=x.dataset.rfBnx;re();return}
+   if((x=c("[data-rf-bball]"))){BK2.ball=x.dataset.rfBball;re();return}
+   if((x=c("[data-rf-bow]"))){BK2.ow=x.dataset.rfBow;re();return}
+   if(c("[data-rf-bapply]")){const L=selC(),m=BK2.mode,before=snap();let msg="",keep=[];
+    if(m==="step"){const[st,n]=BK2.step.split("|");let k=0;L.forEach(cc=>{if(cc.st!==st)return;const j=stepsOf(cc).findIndex(s=>s[0]===n);if(j>-1&&!cc.done.includes(j)){cc.done.push(j);k++}});F.step="";msg=`اتعلّمت «${n}» على ${k} عقد${L.length-k?` · ${L.length-k} اتسابوا`:""}`}
+    if(m==="move"){let k=0;L.forEach(cc=>{const nx=nextStage(cc);if(nx&&!reqLeft(cc).length){const from=sLbl(cc.st);cc.st=nx[0];cc.ds=0;cc.done=[];cc.log.push({at:"دلوقتي",by:ME,ch:"note",to:"in",tx:`اتنقل من «${from}» لـ«${nx[1]}» (تحديث جماعي)`});k++}else keep.push(cc.id)});msg=`اتنقل ${k} عقد للمرحلة الجاية${keep.length?` · ${keep.length} لسه مختارين لأن خطواتهم ناقصة`:""}`}
+    if(m==="follow"){if(!BK2.tx.trim()){const ta=document.querySelector("[data-rf-btx]");if(ta){ta.classList.add("err");ta.focus()}return}
+     L.forEach(cc=>{cc.log.push({at:"دلوقتي",by:ME,ch:BK2.ch,to:BK2.to,tx:BK2.tx.trim()});cc.fu=BK2.nx;if(BK2.ball)cc.ball=BK2.ball});msg=`اتسجلت المتابعة على ${L.length} عقد${BK2.nx?" · المتابعة الجاية "+(BK2.nx==="m"?"بكرة":"بعد "+BK2.nx):""}`}
+    if(m==="office"){const G=uniq(L.map(cc=>cc.of));L.forEach(cc=>{cc.log.push({at:"دلوقتي",by:ME,ch:"wa",to:"office",tx:"مراسلة المكتب برسالة جماعية عن عقوده المتأخرة"});cc.ball="office";cc.fu="m"});msg=`اتبعتت ${G.length} رسالة لـ${G.join(" و")} · واتسجلت على ${L.length} عقد`}
+    if(m==="owner"){let k=0;L.forEach(cc=>{if(cc.ow!==BK2.ow){cc.ow=BK2.ow;k++}});msg=`بقى ${BK2.ow} مسؤول عن ${k} عقد`}
+    closeB();SEL.clear();keep.forEach(id=>SEL.add(id));UNDO=before;flash(msg,1);return}
+  }
   if((x=c("[data-rf-of]"))){F.of=F.of===x.dataset.rfOf?"":x.dataset.rfOf;re();document.querySelector(".rf-fbar")?.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(c("[data-rf-mine]")){F.mine=!F.mine;re();return}
   if(c("[data-rf-more]")){F.more=!F.more;re();return}
-  if((x=c("[data-rf-x]"))){const k=x.dataset.rfX;if(k==="all"){Object.assign(F,{b:"",st:"",q:"",mine:false,of:"",nat:"",ow:"",ball:""})}else F[k]=k==="mine"?false:"";re();return}
+  if((x=c("[data-rf-x]"))){const k=x.dataset.rfX;if(k==="all"){Object.assign(F,{b:"",st:"",step:"",q:"",mine:false,of:"",nat:"",ow:"",ball:""})}else{F[k]=k==="mine"?false:"";if(k==="st")F.step=""}re();return}
   if((x=c("[data-rf-done]"))){const cc=C.find(z=>z.id===x.dataset.rfDone),ns=nextStep(cc);if(ns){cc.done.push(ns[1]);cc._just=1;flash(`خلصت «${ns[0][0]}» في ${cc.id}${ns[0][2]?" · اتبعت للعميل "+(ns[0][2]==="wa"?"واتساب":"SMS"):""}`)}return}
   if((x=c("[data-rf-mv]"))){if(x.disabled)return;const cc=C.find(z=>z.id===x.dataset.rfMv),nx=nextStage(cc);if(!nx||reqLeft(cc).length)return;
    const from=sLbl(cc.st);cc.st=nx[0];cc.ds=0;cc.done=[];cc.log.push({at:"دلوقتي",by:ME,ch:"note",to:"in",tx:`اتنقل من «${from}» لـ«${nx[1]}»`});
@@ -267,10 +342,14 @@ if(!window.__rf){window.__rf=1;
  document.addEventListener("input",e=>{if(window.CERP_PAGE!=="rcFollow")return;const el=e.target;
   if(el.matches("[data-rf-q]")){F.q=el.value;const p=el.selectionStart;re();const n=document.querySelector("[data-rf-q]");if(n){n.focus();n.setSelectionRange(p,p)}return}
   if(el.matches("[data-rf-tx]")){DT.tx=el.value;el.classList.remove("err");return}
+  if(el.matches("[data-rf-btx]")&&BK2){BK2.tx=el.value;el.classList.remove("err");return}
+  if(el.matches("[data-rf-bom]")&&BK2){BK2.msg[el.dataset.rfBom]=el.value;return}
   if(el.matches("[data-rf-sv]")){SET[el.dataset.rfSv]=Math.max(1,+el.value||1);return}
   if(el.matches("[data-rf-sl]")){SET.lim[el.dataset.rfSl]=Math.max(1,+el.value||1)}});
- document.addEventListener("change",e=>{if(window.CERP_PAGE!=="rcFollow")return;const el=e.target;if(el.matches("[data-rf-f]")){F[el.dataset.rfF]=el.value;re()}});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeD();document.querySelectorAll("[data-rf-sm]").forEach(x=>x.remove())}});
+ document.addEventListener("change",e=>{if(window.CERP_PAGE!=="rcFollow")return;const el=e.target;if(el.matches("[data-rf-f]")){F[el.dataset.rfF]=el.value;re();return}
+  if(el.matches("[data-rf-sel]")){el.checked?SEL.add(el.dataset.rfSel):SEL.delete(el.dataset.rfSel);re();return}
+  if(el.matches("[data-rf-all]")){filt().forEach(c=>el.checked?SEL.add(c.id):SEL.delete(c.id));re()}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeD();closeB();document.querySelectorAll("[data-rf-sm]").forEach(x=>x.remove())}});
  /* رابط مباشر: rcFollow.html?b=late | ?st=tazker | ?of=… */
  try{const q=new URLSearchParams(location.search);if(q.get("b"))F.b=q.get("b");if(q.get("st"))F.st=q.get("st");if(q.get("of"))F.of=q.get("of");if(q.get("mine"))F.mine=true}catch(_){}
 }
