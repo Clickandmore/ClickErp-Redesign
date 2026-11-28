@@ -76,6 +76,12 @@ let C=RAW.map((r,i)=>{const nat=OFF[r[3]][0],pool=MAIDS[nat];nIdx[nat]=(nIdx[nat
  const c={id:"CN-2026-"+String(1158-i).padStart(4,"0"),cl:CLIENTS[i%CLIENTS.length],ph:"+966 5"+(i%9)+" "+(200+i*7)+" "+(1100+i*37)%10000,
   maid:pool[(nIdx[nat]-1)%pool.length],nat,st:r[0],ds:r[1],dc:r[2],of:r[3],ow:r[4],ball:r[5],fu:r[6],done:[],log:[]};
  stepsOf(c).forEach((s,j)=>{if(j<r[7])c.done.push(j)});
+ c.br=["الفرع الرئيسي","فرع جدة","فرع الدمام"][i%3===2?(i%2?1:2):i%5===4?1:0];
+ c.rq=["طلب مخصص","طلب عام","تحويل من طلب","مساند"][(i*7)%4];
+ c.ct=/^(شركة|مؤسسة)/.test(c.cl)?"company":"person";
+ c.mk=["سارة القحطاني","خالد المطيري","مشرف النظام"][(i*5)%3];
+ c.job=c.nat==="سريلانكا"&&i%2?"ممرضة منزلية":i%6===1?"طباخة":i%9===4?"مربية أطفال":"عاملة منزلية";
+ c.la=r[6]==="o"?4:r[6]==="t"?3:(r[6]||i%3===0)?7:null;
  const nl=NOTES[c.ball];if(r[6]||i%3===0)c.log.push({at:r[6]==="o"?"منذ 4 أيام":r[6]==="t"?"منذ 3 أيام":"منذ أسبوع",by:c.ow,ch:c.ball==="office"?"wa":"call",to:c.ball==="office"?"office":c.ball==="client"?"client":"in",tx:nl[i%nl.length]});
  return c});
 
@@ -90,15 +96,41 @@ const reqLeft=c=>stepsOf(c).map((s,j)=>[s,j]).filter(([s,j])=>s[1]&&!c.done.incl
 const nextStep=c=>{const st=stepsOf(c);const j=st.findIndex((s,k)=>!c.done.includes(k));return j<0?null:[st[j],j]};
 const nextStage=c=>STG[sIdx(c.st)+1];
 
+/* ---------- تعريف الفلاتر (من فلاتر شاشة عقود الاستقدام + فلاتر المتابعة الجديدة) ---------- */
+const eq=k=>v=>c=>c[k]===v;
+const ALLSTEPS=()=>{const o=[];STG.forEach(s=>(STEPS[s[0]]||[]).forEach(x=>o.push([s[0]+"|"+x[0],sLbl(s[0])+" · "+x[0],c=>c.st===s[0]&&waitAt(c)===x[0]])));o.push(["ready","كل الخطوات خلصت (جاهز للنقل)",c=>!nextStep(c)]);return o};
+const FD=[
+ {k:"br",g:"العقد",l:"الفرع",o:()=>["الفرع الرئيسي","فرع جدة","فرع الدمام"].map(v=>[v,v,eq("br")(v)])},
+ {k:"rq",g:"العقد",l:"نوع الطلب",o:()=>["طلب مخصص","طلب عام","تحويل من طلب","مساند"].map(v=>[v,v,eq("rq")(v)])},
+ {k:"ct",g:"العقد",l:"نوع العميل",o:()=>[["person","فرد",eq("ct")("person")],["company","شركة أو مؤسسة",eq("ct")("company")]]},
+ {k:"mk",g:"العقد",l:"المسوّق",o:()=>["سارة القحطاني","خالد المطيري","مشرف النظام"].map(v=>[v,v,eq("mk")(v)])},
+ {k:"nat",g:"العاملة والمكتب",l:"الجنسية",o:()=>uniq(C.map(c=>c.nat)).map(v=>[v,v,eq("nat")(v)])},
+ {k:"job",g:"العاملة والمكتب",l:"المهنة",o:()=>uniq(C.map(c=>c.job)).map(v=>[v,v,eq("job")(v)])},
+ {k:"of",g:"العاملة والمكتب",l:"المكتب الخارجي",top:1,o:()=>Object.keys(OFF).map(v=>[v,v,eq("of")(v)])},
+ {k:"dcR",g:"التوقيت",l:"أيام من التعاقد",o:()=>[["0-30","لحد 30 يوم",c=>c.dc<=30],["31-45","31 – 45 يوم",c=>c.dc>30&&c.dc<=45],["46-60","46 – 60 يوم",c=>c.dc>45&&c.dc<=60],["60+","أكتر من 60 يوم",c=>c.dc>60]]},
+ {k:"dsR",g:"التوقيت",l:"الأيام في المرحلة",o:()=>[["ok","في المسموح",c=>c.ds<Math.ceil(lim(c)*.75)],["near","قرب الحد",c=>!overStage(c)&&c.ds>=Math.ceil(lim(c)*.75)],["over","عدّى المسموح",overStage]]},
+ {k:"nxs",g:"التوقيت",l:"الخطوة الجاية",o:ALLSTEPS},
+ {k:"fuS",g:"المتابعة",l:"موعد المتابعة",o:()=>[["o","فاتت",c=>c.fu==="o"],["t","النهارده",c=>c.fu==="t"],["m","بكرة",c=>c.fu==="m"],["later","بعد كده",c=>!!c.fu&&!["o","t","m"].includes(c.fu)],["none","من غير موعد",c=>!c.fu]]},
+ {k:"laR",g:"المتابعة",l:"آخر تواصل",o:()=>[["none","ما اتسجلش أي تواصل",c=>c.la==null],["recent","آخر 3 أيام",c=>c.la!=null&&c.la<=3],["3","من أكتر من 3 أيام",c=>c.la!=null&&c.la>3],["7","من أسبوع أو أكتر",c=>c.la!=null&&c.la>=7]]},
+ {k:"ball",g:"المتابعة",l:"الكرة عند",top:1,o:()=>Object.entries(BALL).map(([k,v])=>[k,v[0],eq("ball")(k)])},
+ {k:"ow",g:"المتابعة",l:"الموظف المسؤول",o:()=>uniq(C.map(c=>c.ow)).map(v=>[v,v,eq("ow")(v)])}];
+const fdPred=(d,v)=>{const o=d.o().find(x=>x[0]===v);return o?o[2]:()=>true};
+const fdLbl=(d,v)=>{const o=d.o().find(x=>x[0]===v);return o?o[1]:v};
+const PRESETS=[["متأخر عند المكاتب",{b:"late",ball:"office"}],["عقودي النهارده",{mine:true,fuS:"t"}],["متابعات فاتت",{fuS:"o"}],["من غير تواصل من أسبوع",{laR:"7"}],["جاهز للنقل",{nxs:"ready"}],["عملاء الشركات",{ct:"company"}]];
+let VIEWS=(()=>{try{return JSON.parse(localStorage.getItem("rfViews")||"[]")}catch(_){return []}})();
+const FKEYS=["b","st","step","q","mine",...FD.map(d=>d.k)];
+const nActive=()=>FD.filter(d=>!d.top&&F[d.k]).length;
+
 /* ---------- الحالة ---------- */
-const F={b:"",st:"",step:"",q:"",mine:false,of:"",nat:"",ow:"",ball:"",sort:"pri",more:false};
+const F={b:"",st:"",step:"",q:"",mine:false,sort:"pri",more:false,vname:""};FD.forEach(d=>F[d.k]="");
 const SEL=new Set();let BK2=null,UNDO=null;
 const waitAt=c=>{const ns=nextStep(c);return ns?ns[0][0]:"ready"};
 let OPEN=null,DT={ch:"call",to:"",tx:"",nx:"",ball:"",ask:""},SET=null,FLASH="";
-const filt=()=>C.filter(c=>
- (!F.b||(F.b==="late"?lateArr(c):F.b==="stage"?overStage(c):F.b==="near"?near(c):fuDue(c)))
- &&(!F.st||c.st===F.st)&&(!F.st||!F.step||waitAt(c)===F.step)&&(!F.mine||c.ow===ME)&&(!F.of||c.of===F.of)&&(!F.nat||c.nat===F.nat)&&(!F.ow||c.ow===F.ow)&&(!F.ball||c.ball===F.ball)
- &&(!F.q||(c.id+c.cl+c.maid+c.of+c.ph).toLowerCase().includes(F.q.toLowerCase())))
+const match=(c,skip)=>(!F.b||(F.b==="late"?lateArr(c):F.b==="stage"?overStage(c):F.b==="near"?near(c):fuDue(c)))
+ &&(!F.st||c.st===F.st)&&(!F.st||!F.step||waitAt(c)===F.step)&&(!F.mine||c.ow===ME)
+ &&FD.every(d=>d.k===skip||!F[d.k]||fdPred(d,F[d.k])(c))
+ &&(!F.q||(c.id+c.cl+c.maid+c.of+c.ph+c.br+c.mk).toLowerCase().includes(F.q.toLowerCase()));
+const filt=()=>C.filter(c=>match(c))
  .sort((a,b)=>F.sort==="stage"?b.ds-a.ds:F.sort==="contract"?b.dc-a.dc:score(b)-score(a));
 
 /* ---------- أجزاء الواجهة ---------- */
@@ -124,17 +156,21 @@ const board=()=>`<div class="card rf-board"><div class="card-h"><div><h3>الم�
   <span class="bar">${n?`<i class="g" style="flex:${n-late-nr}"></i><i class="a" style="flex:${nr}"></i><i class="r" style="flex:${late}"></i>`:`<i style="flex:1"></i>`}</span>
   <small>متوسط ${D(avg)} · المسموح ${D(CFG.lim[s[0]])}</small>${late?`<em class="r">${late} متأخر</em>`:`<em class="ok">في الموعد</em>`}</button>`}).join(`<span class="rf-arr">${X("chevron-left")}</span>`)}</div></div>`;
 
-const fbar=()=>{const offs=Object.keys(OFF),nats=uniq(C.map(c=>c.nat)),ows=uniq(C.map(c=>c.ow));
+/* select بعدد كل اختيار (حسب باقي الفلاتر) */
+const fsel=d=>{const base=C.filter(c=>match(c,d.k));return `<div class="fb"><label>${d.l}${["ball","nxs","fuS","laR","dsR"].includes(d.k)?" "+NEW:""}</label><select class="sel${F[d.k]?" on":""}" data-rf-f="${d.k}"><option value="">الكل</option>${d.o().map(o=>{const n=base.filter(o[2]).length;return `<option value="${esc(o[0])}"${F[d.k]===o[0]?" selected":""}${n?"":" disabled"}>${esc(o[1])} (${n})</option>`}).join("")}</select></div>`};
+const views=()=>`<div class="rf-views"><span class="l">${X("bookmark")}طرق عرض جاهزة</span>${PRESETS.map((p,i)=>`<button data-rf-view="p${i}">${p[0]}</button>`).join("")}${VIEWS.map((v,i)=>`<span class="mine"><button data-rf-view="u${i}">${X("star")}${esc(v[0])}</button><button class="rm" title="حذف" data-rf-vdel="${i}">${X("x")}</button></span>`).join("")}</div>`;
+const morePanel=()=>{const G=uniq(FD.filter(d=>!d.top).map(d=>d.g));return `<div class="rf-more">${G.map(g=>`<div class="grp"><h5>${g}</h5><div class="fl">${FD.filter(d=>!d.top&&d.g===g).map(fsel).join("")}</div></div>`).join("")}
+ <div class="rf-save">${X("bookmark-plus")}<input data-rf-vname value="${esc(F.vname)}" placeholder="اسم للفلتر الحالي، مثلاً: تذاكر PLATINUM"><button class="btn btn-ghost sm" data-rf-vsave>حفظ كطريقة عرض</button><small>بتتحفظ ليك انت بس، وتلاقيها فوق جنب طرق العرض الجاهزة.</small></div></div>`};
+const fbar=()=>{
  return `<div class="fbar rf-fbar"><div class="fb grow"><label>بحث</label><div class="inp">${X("search")}<input data-rf-q value="${esc(F.q)}" placeholder="رقم العقد أو العميل أو العاملة أو المكتب"></div></div>
- <div class="fb"><label>المكتب الخارجي</label><select class="sel" data-rf-f="of">${opt(F.of,offs,"كل المكاتب")}</select></div>
- <div class="fb"><label>الكرة عند ${NEW}</label><select class="sel" data-rf-f="ball">${opt(F.ball,Object.entries(BALL).map(([k,v])=>[k,v[0]]),"الكل")}</select></div>
+ ${fsel(FD.find(d=>d.k==="of"))}${fsel(FD.find(d=>d.k==="ball"))}
  <div class="fb"><label>الترتيب</label><select class="sel" data-rf-f="sort">${[["pri","الأهم الأول"],["stage","الأقدم في المرحلة"],["contract","الأقدم من التعاقد"]].map(o=>`<option value="${o[0]}"${F.sort===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>
- ${F.more?`<div class="fb"><label>الجنسية</label><select class="sel" data-rf-f="nat">${opt(F.nat,nats,"كل الجنسيات")}</select></div><div class="fb"><label>الموظف المسؤول</label><select class="sel" data-rf-f="ow">${opt(F.ow,ows,"كل الموظفين")}</select></div>`:""}
- <div class="rf-fbtn"><button class="rf-mine${F.mine?" on":""}" data-rf-mine>${X(F.mine?"check-square":"square")}عقودي بس</button>${B("ghost sm",F.more?"chevron-up":"sliders-horizontal",F.more?"أقل":"فلاتر أكتر",'data-rf-more=""')}</div></div>`};
+ 
+ <div class="rf-fbtn"><button class="rf-mine${F.mine?" on":""}" data-rf-mine>${X(F.mine?"check-square":"square")}عقودي بس</button><button class="btn btn-ghost sm rf-mbtn${F.more?" on":""}" data-rf-more>${X(F.more?"chevron-up":"sliders-horizontal")}${F.more?"إخفاء الفلاتر":"فلاتر أكتر"}${nActive()?`<em class="num">${nActive()}</em>`:""}</button></div>${F.more?morePanel():""}</div>`};
 
 const chips=()=>{const a=[];
  if(F.b)a.push(["b",BK.find(b=>b[0]===F.b)[3]]);if(F.st)a.push(["st","مرحلة: "+sLbl(F.st)]);if(F.st&&F.step)a.push(["step",F.step==="ready"?"جاهز للنقل":"واقف عند: "+F.step]);if(F.mine)a.push(["mine","عقودي"]);
- if(F.of)a.push(["of",F.of]);if(F.ball)a.push(["ball","الكرة عند: "+BALL[F.ball][0]]);if(F.nat)a.push(["nat",F.nat]);if(F.ow)a.push(["ow",F.ow]);if(F.q)a.push(["q","«"+F.q+"»"]);
+ FD.forEach(d=>{if(F[d.k])a.push([d.k,d.l+": "+fdLbl(d,F[d.k])])});if(F.q)a.push(["q","«"+F.q+"»"]);
  return a.length?`<div class="rf-chips">${a.map(x=>`<button data-rf-x="${x[0]}">${esc(x[1])}${X("x")}</button>`).join("")}<button class="clr" data-rf-x="all">مسح الكل</button></div>`:""};
 
 const path=c=>{const i=sIdx(c.st);return `<div class="rf-path">${STG.map((s,k)=>`<i class="${k<i?"d":k===i?(overStage(c)?"cur r":"cur"):""}" title="${s[1]}"></i>`).join("")}</div>`};
@@ -221,7 +257,7 @@ const offices=()=>{const rows=Object.entries(OFF).map(([o,[nat,rate]])=>{const L
 S.rcFollow=()=>{const L=filt();
  return `${HEAD("متابعة العقود","إيه المتأخر، وإيه الواقف في مرحلة، وإيه الخطوة الجاية لكل عقد قبل ما العاملة توصل وتتسلم.",B("ghost","file-spreadsheet","تصدير")+B("ghost","file-text","كل العقود",'data-go="contracts"'))}
  ${FLASH?`<div class="rf-flash">${X("check-circle-2")}<span>${FLASH}</span>${UNDO?`<button class="btn btn-ghost sm" data-rf-undo>${X("undo-2")}تراجع</button>`:""}</div>`:""}
- ${hero()}${buckets()}${board()}${stepPanel()}${fbar()}${chips()}
+ ${hero()}${buckets()}${board()}${stepPanel()}${views()}${fbar()}${chips()}
  <div class="rf-lh">${L.length?`<label class="rf-ck all"><input type="checkbox" data-rf-all${L.every(c=>SEL.has(c.id))?" checked":""}><span>اختيار الـ<span class="num">${L.length}</span> الظاهرين</span></label>`:""}<b>${L.length?`<span class="num">${L.length}</span> عقد`:"مفيش عقود"}</b><small>${F.sort==="pri"?"مترتبة: المتأخر وصول، وبعده اللي عدّى مدة مرحلته، وبعده المتابعات":"مترتبة "+(F.sort==="stage"?"بالأقدم في المرحلة":"بالأقدم من التعاقد")}</small></div>
  <div class="card flush rf-list">${L.length?L.map(row).join(""):`<div class="rf-empty">${X("party-popper")}<b>مفيش عقود بالفلاتر دي</b><small>جرّب تمسح الفلاتر أو تختار مرحلة تانية.</small><button class="btn btn-ghost sm" data-rf-x="all">مسح الفلاتر</button></div>`}
  ${L.length?PAGER(`عرض ${L.length} من ${C.length} عقداً`):""}</div>
@@ -313,7 +349,11 @@ if(!window.__rf){window.__rf=1;
   if((x=c("[data-rf-of]"))){F.of=F.of===x.dataset.rfOf?"":x.dataset.rfOf;re();document.querySelector(".rf-fbar")?.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(c("[data-rf-mine]")){F.mine=!F.mine;re();return}
   if(c("[data-rf-more]")){F.more=!F.more;re();return}
-  if((x=c("[data-rf-x]"))){const k=x.dataset.rfX;if(k==="all"){Object.assign(F,{b:"",st:"",step:"",q:"",mine:false,of:"",nat:"",ow:"",ball:""})}else{F[k]=k==="mine"?false:"";if(k==="st")F.step=""}re();return}
+  if((x=c("[data-rf-view]"))){const v=x.dataset.rfView,o=v[0]==="p"?PRESETS[+v.slice(1)][1]:VIEWS[+v.slice(1)][1];FKEYS.forEach(z=>F[z]=z==="mine"?false:"");Object.assign(F,o);if(FD.some(d=>!d.top&&o[d.k]))F.more=true;re();return}
+  if((x=c("[data-rf-vdel]"))){VIEWS.splice(+x.dataset.rfVdel,1);try{localStorage.setItem("rfViews",JSON.stringify(VIEWS))}catch(_){}re();return}
+  if(c("[data-rf-vsave]")){const o={};FKEYS.forEach(z=>{if(F[z])o[z]=F[z]});if(!Object.keys(o).length){flash("اختار فلتر الأول وبعدين احفظه");return}
+   const nm=(F.vname||"").trim()||"طريقة عرض "+(VIEWS.length+1);VIEWS.push([nm,o]);F.vname="";try{localStorage.setItem("rfViews",JSON.stringify(VIEWS))}catch(_){}flash(`اتحفظت «${nm}» في طرق العرض`);return}
+  if((x=c("[data-rf-x]"))){const k=x.dataset.rfX;if(k==="all"){FKEYS.forEach(z=>F[z]=z==="mine"?false:"")}else{F[k]=k==="mine"?false:"";if(k==="st")F.step=""}re();return}
   if((x=c("[data-rf-done]"))){const cc=C.find(z=>z.id===x.dataset.rfDone),ns=nextStep(cc);if(ns){cc.done.push(ns[1]);cc._just=1;flash(`خلصت «${ns[0][0]}» في ${cc.id}${ns[0][2]?" · اتبعت للعميل "+(ns[0][2]==="wa"?"واتساب":"SMS"):""}`)}return}
   if((x=c("[data-rf-mv]"))){if(x.disabled)return;const cc=C.find(z=>z.id===x.dataset.rfMv),nx=nextStage(cc);if(!nx||reqLeft(cc).length)return;
    const from=sLbl(cc.st);cc.st=nx[0];cc.ds=0;cc.done=[];cc.log.push({at:"دلوقتي",by:ME,ch:"note",to:"in",tx:`اتنقل من «${from}» لـ«${nx[1]}»`});
@@ -341,6 +381,7 @@ if(!window.__rf){window.__rf=1;
  });
  document.addEventListener("input",e=>{if(window.CERP_PAGE!=="rcFollow")return;const el=e.target;
   if(el.matches("[data-rf-q]")){F.q=el.value;const p=el.selectionStart;re();const n=document.querySelector("[data-rf-q]");if(n){n.focus();n.setSelectionRange(p,p)}return}
+  if(el.matches("[data-rf-vname]")){F.vname=el.value;return}
   if(el.matches("[data-rf-tx]")){DT.tx=el.value;el.classList.remove("err");return}
   if(el.matches("[data-rf-btx]")&&BK2){BK2.tx=el.value;el.classList.remove("err");return}
   if(el.matches("[data-rf-bom]")&&BK2){BK2.msg[el.dataset.rfBom]=el.value;return}
@@ -351,6 +392,6 @@ if(!window.__rf){window.__rf=1;
   if(el.matches("[data-rf-all]")){filt().forEach(c=>el.checked?SEL.add(c.id):SEL.delete(c.id));re()}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeD();closeB();document.querySelectorAll("[data-rf-sm]").forEach(x=>x.remove())}});
  /* رابط مباشر: rcFollow.html?b=late | ?st=tazker | ?of=… */
- try{const q=new URLSearchParams(location.search);if(q.get("b"))F.b=q.get("b");if(q.get("st"))F.st=q.get("st");if(q.get("of"))F.of=q.get("of");if(q.get("mine"))F.mine=true}catch(_){}
+ try{const q=new URLSearchParams(location.search);if(q.get("b"))F.b=q.get("b");if(q.get("st"))F.st=q.get("st");FD.forEach(d=>{if(q.get(d.k)){F[d.k]=q.get(d.k);if(!d.top)F.more=true}});if(q.get("mine"))F.mine=true}catch(_){}
 }
 });

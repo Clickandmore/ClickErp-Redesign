@@ -299,3 +299,32 @@
  .rf-row{grid-template-columns:22px 1fr;grid-template-areas:"s a" "s b" "s c" "s d" "s e" "s f"}
  .rf-ck.all span{display:none}
 }
+
+/* v1.86.2 — فلاتر شاملة وطرق عرض */
+.rf-views{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.rf-views .l{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted);margin-inline-end:4px}
+.rf-views .l svg{width:14px;height:14px}
+.rf-views button{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--body)}
+.rf-views button:hover{border-color:var(--navy);color:var(--navy)}
+.rf-views button svg{width:13px;height:13px}
+.rf-views .mine{display:inline-flex}
+.rf-views .mine button:first-child{border-start-end-radius:0;border-end-end-radius:0;background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a14}
+.rf-views .mine .rm{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0;padding:5px 7px;color:var(--muted)}
+.rf-fbar{flex-wrap:wrap}
+.rf-fbar select.on{border-color:var(--navy);background-color:var(--navy-soft);color:var(--navy);font-weight:600}
+.rf-mbtn{position:relative}
+.rf-mbtn.on{border-color:var(--navy);color:var(--navy)}
+.rf-mbtn em{font-style:normal;background:var(--navy);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;margin-inline-start:2px}
+.rf-more{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border-top:1px dashed var(--line);padding-top:12px;margin-top:2px}
+.rf-more .grp{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rf-more h5{margin:0;font-size:12.5px;color:var(--navy);display:flex;align-items:center;gap:6px}
+.rf-more h5::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.rf-more .fl{display:flex;flex-direction:column;gap:8px}
+.rf-more .fb{min-width:0}
+.rf-more select{width:100%}
+.rf-save{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border-radius:var(--r-s);padding:8px 10px}
+.rf-save>svg{width:16px;height:16px;color:var(--muted)}
+.rf-save input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;background:var(--surface)}
+.rf-save small{color:var(--muted);font-size:11.5px;flex-basis:100%}
+@media (max-width:1100px){.rf-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.rf-more{grid-template-columns:1fr}}
