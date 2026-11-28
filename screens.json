@@ -1199,6 +1199,11 @@
       "title": "اختيار العاملات"
     },
     {
+      "id": "rcFollow",
+      "file": "rcFollow.html",
+      "title": "متابعة العقود"
+    },
+    {
       "id": "rcFinance",
       "file": "rcFinance.html",
       "title": "الملف المالي للعقود"
