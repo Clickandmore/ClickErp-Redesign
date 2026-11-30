@@ -3,7 +3,7 @@
    من كود ClickERP:
    - مراحل العقد ContractStatusEnum: pending_maid_selection → new → msaned → tafwed → taffez → tazker → arrival.
    - «متأخر وصول» = AutomationSettings::delayedArrivalDays() = 45 يوم من تاريخ العقد (contract_infos.contract_date)
-     وفلتر delayed_arrival في ReportExportService. الإعداد delayed_arrival_days مالوش شاشة في الكود.
+     وفلتر delayed_arrival في ReportExportService. الإعداد delayed_arrival_days بقى ليه شاشة في الكود، ومكانه «إعدادات الاستقدام ← حدود التأخير».
    - خطوات كل مرحلة حسب الجنسية: recruitment_contract_stage_steps (stage, nationality_id, sort_order, is_required,
      notify_sms/notify_email/whatsapp) وإتمامها recruitment_contract_step_completions (completed_at, completed_by_id, notes).
    - التزام المكتب بمدة الوصول: arrival_duration_commitment_rate.
@@ -307,7 +307,7 @@ const closeD=()=>{document.querySelectorAll("[data-rf-dw]").forEach(e=>e.remove(
 /* ---------- حدود التأخير ---------- */
 const setM=()=>`<div class="drawer-h"><div><h3>حدود التأخير</h3><p>الشاشة دي بتحسب «متأخر» و«قرّب يتأخر» من الأرقام دي.</p></div><button class="icon-btn" data-rf-sclose>${X("x")}</button></div>
  <div class="rf-dw"><div class="rf-setg">
- <label class="full"><span>متأخر وصول بعد <small>delayed_arrival_days · موجود في الكود من غير شاشة</small></span><span class="in"><input type="number" min="1" data-rf-sv="late" value="${SET.late}">يوم من تاريخ العقد</span></label>
+ <label class="full"><span>متأخر وصول بعد <small>نفس الرقم في إعدادات الاستقدام</small></span><span class="in"><input type="number" min="1" data-rf-sv="late" value="${SET.late}">يوم من تاريخ العقد</span></label>
  <label class="full"><span>«قرّب يتأخر» قبل الحد بـ ${NEW}</span><span class="in"><input type="number" min="1" data-rf-sv="near" value="${SET.near}">أيام</span></label>
  <h4>المدة المسموحة في كل مرحلة ${NEW}</h4>
  ${STG.map(s=>`<label><span>${X(s[2])}${s[1]}</span><span class="in"><input type="number" min="1" data-rf-sl="${s[0]}" value="${SET.lim[s[0]]}">يوم</span></label>`).join("")}
