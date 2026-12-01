@@ -1,7 +1,7 @@
 /* مركز المهام (v1.95): لوحة سحب وإفلات، بحث وفلتر، تعديل سريع، ليبلز، رابط العميل، التسليم للعميل وقبوله، وسجل المهمة. */
 let TQ="",TFX="";
 const COLS=["new","in_progress","internal_test","ready_to_deploy","awaiting_client","on_hold"],LBL={"خصوصي":"#4b4a94","مستعجل":"#b3261e","واجهة":"#1f6b78","تقارير":"#8a5a12"};
-const lg=(t,x)=>{(t.log=t.log||[]).unshift([me(),clock(),x])};
+const lg=(t,x)=>{(t.log=t.log||[]).unshift([me(),clock(),x]);ping(t,x)};
 const tqOk=t=>(!TQ||(t.id+t.t+t.c).toLowerCase().includes(TQ.toLowerCase()))&&(!TFX||(TFX==="late"?t.late:TFX==="urgent"?t.pr==="urgent":TFX==="nodate"?!t.due:(t.lb||[]).includes(TFX)));
 const tqBar=()=>`<div class="dk-tq"><span class="dk-cs">${X("search")}<input data-tq placeholder="رقم أو عنوان أو عميل" value="${esc(TQ)}" aria-label="ابحث في المهام"></span><select data-c="tfx" aria-label="فلتر"><option value="">الكل</option><option value="late" ${TFX==="late"?"selected":""}>متأخرة</option><option value="urgent" ${TFX==="urgent"?"selected":""}>طارئة</option>${Object.keys(LBL).map(l=>`<option ${TFX===l?"selected":""}>${l}</option>`).join("")}</select></div>`;
 const lbH=t=>(t.lb||[]).map(l=>`<i class="dk-lb" style="--l:${LBL[l]}">${l}</i>`).join("");
