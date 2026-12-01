@@ -9,9 +9,9 @@ const MULTI=!!window.DK_MULTI,OWN="خالد منصور";
 const nm=k=>MULTI&&k===me()?OWN:(D.P[k]||[k])[0],fn=k=>nm(k).split(" ")[0],pst=k=>k===me()?[S.out||S.noin?"n":S.brk?"a":"g",S.noin?"لسه ماحضرتش":S.out?"انصرفت":S.brk?"في بريك":"حاضر"]:D.PS[k]||["n",""];
 const av=(k,c="")=>k==="click"?`<span class="dk-av ${c} sys"><img src="../assets/desktop/mark-light.svg" alt=""></span>`:`<span class="dk-av ${c} c${MULTI&&k===me()?0:Object.keys(D.P).indexOf(k)%6}">${nm(k)[0]}</span>`;
 const avs=k=>`<span class="dk-pr">${av(k,"sm")}<i class="${pst(k)[0]}"></i></span>`;
-const KEY="dk.v3";let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}
+const KEY="dk.v4";let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}
 const fresh=r=>{const R=D.R[r],I={};[...R.w,"hr"].forEach(w=>{if(D.W[w].r)I[w]=clone(D.W[w].r)});const CH=clone(D.CHT[R.ch]).filter(c=>c.k==="dm"?c.w!==R.me:c.k!=="private"||c.s==="hr"||R.w.includes(c.s)||r==="pos");if(r!=="pos"&&!CH.some(c=>c.s==="hr"))CH.push({id:"hrch",k:"public",s:"hr",n:"الموارد-البشرية",de:"أسئلة الحضور والإجازات",u:0,mb:CH[0].mb||[R.me],m:[]});let n=1;CH.forEach(c=>c.m.forEach(x=>x.i=n++));
- return{T:clone(D.T),I,CH,mi:n,ws:R.w.map(w=>({w,on:1})),home:R.home,run:R.run?{id:R.run,at:Date.now()-72*60000}:null,brk:0,out:0,seg:clone(D.DAYSEG[r]||D.DAYSEG.def),ann:clone(D.HR.ann),tr:R.mgr?clone(D.HR.team):[],inm:542,noin:0,plc:"site",dr:{},sv:[],sch:[],col:{},dock:0,nt:{task:"app",chat:"app",mod:"site"},bar:1,rem:1,auto:1,wk:[["الأحد",29,478,455,""],["الاثنين",30,612,540,"عدّى نص الليل"]],rep:"",fix:0,ask12:0}};
+ return{T:clone(D.T),I,CH,mi:n,ws:R.w.map(w=>({w,on:1})),home:R.home,run:R.run?{id:R.run,at:Date.now()-72*60000}:null,brk:0,out:0,seg:clone(D.DAYSEG[r]||D.DAYSEG.def),inb:clone(D.INB),ho:clone(D.HO),ann:clone(D.HR.ann),tr:R.mgr?clone(D.HR.team):[],inm:542,noin:0,plc:"site",dr:{},sv:[],sch:[],col:{},dock:0,nt:{task:"app",chat:"app",mod:"site"},bar:1,rem:1,auto:1,wk:[["الأحد",29,478,455,""],["الاثنين",30,612,540,"عدّى نص الليل"]],rep:"",fix:0,ask12:0}};
 /* المسار: من رابط المجلد (desktop/recruitment/) أو ?e= */
 const ED=D.E[window.DK_EDITION]?window.DK_EDITION:D.E[Q.get("e")]?Q.get("e"):null;
 const edOk=r=>D.R[r]&&(!ED||D.E[ED].roles.includes(r));
@@ -46,4 +46,4 @@ const run=id=>{stop();if(MULTI&&DB.one!==0)DB.ws.filter(r=>r!==ROLE).forEach(r=>
 const endBrk=()=>{addSeg("","بريك",S.brkAt||NOW(),NOW(),"b");S.brk=0};
 const goV=v=>{V=v;STAGE="app"};
 const openS=(w,p)=>{if(!hasW(w))w=S.ws[0].w;goV("w:"+w);TAB[w]=TAB[w]||[];if(!TAB[w].includes(p))TAB[w].push(p);if(TAB[w].length>5)TAB[w].shift();TAB[w+"On"]=p};
-const A={},F={},MODS={},EV={};
+const A={},F={},MODS={},EV={},HOOKS=[];

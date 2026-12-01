@@ -67,7 +67,7 @@ const W={
  pos:{n:"الكاشير",i:"monitor-smartphone",kiosk:"pos.html",rec:"فاتورة",s:[]}};
 /* المسار = رابط مستقل لكل نوع برنامج. نفس البرنامج، والاسم والأدوار والموديولات حسب نوع الشركة (product_profiles) */
 const E={
- tasks:{n:"Click المهام",s:"المهام والفريق والعملاء",i:"list-checks",url:"desktop/tasks/",pg:"tasks",roles:["dev","lead"],for:"شركات الخدمات والتقنية"},
+ tasks:{n:"Click المهام",s:"المهام والفريق والعملاء",i:"list-checks",url:"desktop/tasks/",pg:"tasks",roles:["dev","qa","lead"],for:"شركات الخدمات والتقنية"},
  recruitment:{n:"Click الاستقدام",s:"العقود والطلبات والتأجير والإيواء",i:"file-text",url:"desktop/recruitment/",pg:"recruitment",roles:["rec","recm","hous","racc"],for:"مكاتب الاستقدام"},
  general:{n:"Click الحسابات",s:"القيود والفواتير والتحصيل",i:"wallet",url:"desktop/general/",pg:"general",roles:["acc","finm"],for:"الشركات الخدمية"},
  commercial:{n:"Click التجاري",s:"المبيعات والمخازن والورديات والحسابات",i:"warehouse",url:"desktop/commercial/",pg:"general",roles:["sell","store","branch","acc2"],for:"الشركات التجارية"},
@@ -75,7 +75,8 @@ const E={
 const CS_="شركة الريادة للخدمات",CR="مكتب الريادة للاستقدام",CT_="شركة الريادة التجارية";
 const R={
  dev:{e:"tasks",n:"مطوّر",co:"شركة الريادة للتقنية",me:"ahmed",w:["tasks"],home:"tasks",run:"UPD-0812",ch:"tasks"},
- lead:{e:"tasks",n:"مدير الفريق",co:"شركة الريادة للتقنية",me:"omar",w:["team","tasks"],home:"team",ch:"tasks",mgr:["ahmed","mona","karim","sara"]},
+ qa:{e:"tasks",n:"مختبِر",co:"شركة الريادة للتقنية",me:"mona",w:["tasks"],home:"tasks",ch:"tasks"},
+ lead:{e:"tasks",duty:1,n:"مدير الفريق",co:"شركة الريادة للتقنية",me:"omar",w:["team","tasks"],home:"team",ch:"tasks",mgr:["ahmed","mona","karim","sara"]},
  rec:{e:"recruitment",n:"تنسيق العقود",co:CR,me:"huda",w:["contracts","orders"],home:"contracts",run:"عقد 2231",ch:"rec"},
  recm:{e:"recruitment",n:"مدير العمليات",co:CR,me:"nasser",w:["ops","contracts","orders"],home:"ops",ch:"rec",mgr:["huda","laila","salma"]},
  hous:{e:"recruitment",n:"التأجير والإيواء",co:CR,me:"salma",w:["rental","housing"],home:"rental",ch:"rec"},
@@ -87,14 +88,26 @@ const R={
  branch:{e:"commercial",n:"إدارة الفرع",co:CT_,me:"rana",w:["posm","sales","stock"],home:"posm",ch:"com",mgr:["ali","tarek","majed"]},
  acc2:{e:"commercial",n:"حسابات",co:CT_,me:"yara",w:["finance","sales"],home:"finance",ch:"com"},
  pos:{e:"pos",n:"كاشير",co:CT_,me:"ali",w:["pos"],home:"pos",kiosk:1,ch:"pos"}};
+const cs=(id,t,st,ex,da,x)=>Object.assign({id,t,s:st,ex,da:da||[]},x||{});
 const T=[
- {id:"UPD-0812",ty:"UPD",t:"إضافة فلتر الفرع في تقرير التحصيل",c:"مؤسسة سواعد",st:"in_progress",pr:"high",due:"النهارده",b:"today",by:"omar",ex:"ahmed",qa:"mona",est:120,m:0,d:"العميل عايز يشوف تحصيل كل فرع لوحده، والإجمالي يفضل تحت. الفلتر يفتكر آخر اختيار.",ck:[["فلتر الفرع في الشاشة",1],["الفلتر في ملف Excel",1],["الإجمالي بعد الفلتر",0],["صلاحية «فرعي بس»",0]],cm:[["omar","09:40","العميل أكّد إن الموظف المقيّد بفرع مايشوفش غير فرعه."],["ahmed","10:20","تمام، ناقص الصلاحية والإجمالي."]]},
- {id:"BUG-0147",ty:"BUG",t:"تقرير العمولات بيحسب الكوبون مرتين",c:"مكتب الريادة",st:"in_progress",pr:"urgent",due:"متأخرة يومين",late:1,b:"today",by:"sara",ex:"ahmed",qa:"mona",est:180,m:95,d:"لو العقد عليه كوبون بنسبة، الخصم بيتطرح من العمولة مرتين.",ck:[["تصحيح الحساب",1],["الكوبون الثابت",0]],cm:[["mona","أمس","فشل حالة «كوبون ثابت»، رجعتها."]]},
+ {id:"UPD-0812",ty:"UPD",t:"إضافة فلتر الفرع في تقرير التحصيل",c:"مؤسسة سواعد",st:"in_progress",pr:"high",due:"النهارده",b:"today",by:"omar",ex:"ahmed",qa:"mona",est:120,m:0,d:"العميل عايز يشوف تحصيل كل فرع لوحده، والإجمالي يفضل تحت. الفلتر يفتكر آخر اختيار.",ck:[["فلتر الفرع في الشاشة",1],["الفلتر في ملف Excel",1],["الإجمالي بعد الفلتر",0],["صلاحية «فرعي بس»",0]],cm:[["omar","09:40","العميل أكّد إن الموظف المقيّد بفرع مايشوفش غير فرعه."],["ahmed","10:20","تمام، ناقص الصلاحية والإجمالي."]],br:"feature/branch-filter",pr2:["PR #642 مفتوح، 2 مراجعين","o"],scr:"finReports",scrp:"general",cs:[cs("TC-1","فلتر فرع واحد",["افتح تقرير التحصيل","اختار فرع الرياض"],"سندات الرياض بس"),cs("TC-2","الإجمالي بعد الفلتر",["اختار فرع","قارن الإجمالي"],"الإجمالي = مجموع الظاهر")]},
+ {id:"BUG-0147",ty:"BUG",t:"تقرير العمولات بيحسب الكوبون مرتين",c:"مكتب الريادة",st:"in_progress",pr:"urgent",due:"متأخرة يومين",late:1,b:"today",by:"sara",ex:"ahmed",qa:"mona",est:180,m:95,d:"لو العقد عليه كوبون بنسبة، الخصم بيتطرح من العمولة مرتين.",ck:[["تصحيح الحساب",1],["الكوبون الثابت",0]],cm:[["mona","أمس","رجعت من الاختبار: TC-2 كوبون مبلغ ثابت."]],br:"fix/commission-coupon",pr2:["PR #631 محتاج تعديل","w"],rnd:1,scr:"finCommissions",ho:{ch:"الكوبون بيتخصم مرة واحدة من أساس العمولة.",url:"test.clickerp.sa/commissions",data:["CN-2026-0115","RAMADAN26","FLAT500"],acc:"qa.marketer",w:"العقود القديمة أرقامها ماتتغيرش."},cs:[cs("TC-1","كوبون نسبة على عقد استقدام",["افتح العقد","طبّق RAMADAN26","افتح تقرير العمولات"],"العمولة 1,150",["CN-2026-0115","RAMADAN26"],{r:"pass"}),cs("TC-2","كوبون مبلغ ثابت",["افتح العقد","طبّق FLAT500","افتح تقرير العمولات"],"العمولة 1,100",["CN-2026-0112","FLAT500"],{r:"fail",act:"طلعت 1,050، الخصم اتطبق على الضريبة كمان",ev:[{k:"img",n:"flat-wrong.png",s:"180 KB"},{k:"vid",n:"flat-steps.webm",s:"0:42"}]}),cs("TC-3","عقد من غير كوبون",["افتح أي عقد من غير كوبون"],"العمولة زي ما هي",[],{r:"pass"})]},
  {id:"SUP-0293",ty:"SUP",t:"العميل مش شايف زر طباعة عقد التأجير",c:"مؤسسة سواعد",st:"new",pr:"medium",due:"بكرة",b:"inbox",by:"sara",ex:"ahmed",est:30,m:0,d:"جه من لايف شات. غالباً صلاحية.",ck:[],cm:[],nw:1},
- {id:"DATA-0059",ty:"DATA",t:"مراجعة تصحيح أرصدة أول المدة",c:"مكتب نجد",st:"internal_test",pr:"high",due:"النهارده",b:"hand",by:"mona",ex:"mona",qa:"ahmed",est:60,m:0,d:"التصحيح اتعمل، مطلوب اختباره على نسخة العميل.",ck:[["مقارنة الميزان قبل وبعد",0],["حساب العملاء",0]],cm:[["mona","11:05","سلّمتها ليك، النسخة جاهزة."]],hand:1},
+ {id:"DATA-0059",ty:"DATA",t:"مراجعة تصحيح أرصدة أول المدة",c:"مكتب نجد",st:"internal_test",pr:"high",due:"النهارده",b:"hand",by:"mona",ex:"mona",qa:"ahmed",est:60,m:0,d:"التصحيح اتعمل، مطلوب اختباره على نسخة العميل.",ck:[["مقارنة الميزان قبل وبعد",0],["حساب العملاء",0]],cm:[["mona","11:05","سلّمتها ليك، النسخة جاهزة."]],hand:1,rnd:1,scr:"finBalances",scrp:"general",ho:{ch:"قيد تسوية لأرصدة العملاء الافتتاحية.",url:"najd.clickerp.sa/balances",data:["2026","1103"],w:"الميزان لازم يفضل متزن."},cs:[cs("TC-1","الميزان متزن",["افتح ميزان المراجعة","فلتر سنة 2026"],"المدين = الدائن",["2026"]),cs("TC-2","حساب العملاء مطابق",["افتح حساب 1103","قارن بملف العميل"],"الفرق صفر",["1103"])]},
+ {id:"UPD-0806",ty:"UPD",t:"الحجز المسبق لعاملة قبل الوصول",c:"مكتب الريادة",st:"internal_test",pr:"high",due:"النهارده",b:"week",by:"omar",ex:"karim",qa:"mona",est:120,m:0,d:"حجز العاملة على عقد قبل ما توصل.",ck:[],cm:[],rnd:1,scr:"visaPrebook",ho:{ch:"شاشة الحجز المسبق وربطها بالتأشيرة.",url:"test.clickerp.sa/prebook",data:["VISA-221","CN-2026-0140"],acc:"qa.coordinator",w:"حجز نفس العاملة مرتين ممنوع."},cs:[cs("TC-1","حجز على تأشيرة متاحة",["افتح الحجز المسبق","اختار VISA-221","احجز عاملة"],"الحجز يظهر بحالة «محجوز»",["VISA-221"]),cs("TC-2","حجز نفس العاملة مرتين",["احجز نفس العاملة على عقد تاني"],"رسالة منع واضحة",["CN-2026-0140"]),cs("TC-3","إلغاء الحجز",["افتح الحجز","إلغاء بسبب"],"العاملة ترجع متاحة")]},
+ {id:"BUG-0151",ty:"BUG",t:"مجموع الأعمدة غلط في تصدير Excel",c:"مكتب الأمانة",st:"internal_test",pr:"medium",due:"بكرة",b:"week",by:"sara",ex:"ahmed",qa:"mona",est:60,m:0,d:"",ck:[],cm:[],rnd:2,scr:"finReports",scrp:"general",ho:{ch:"المجموع بيتحسب بعد الفلتر.",url:"test.clickerp.sa/reports",data:["report-oct.xlsx"]},cs:[cs("TC-1","تصدير من غير فلتر",["صدّر التقرير"],"المجموع مطابق",[],{r:"pass"}),cs("TC-2","تصدير بفلتر فرع",["فلتر فرع","صدّر"],"مجموع الفرع بس",[],{prev:"كان بيجمع كل الفروع"})]},
+ {id:"UPD-0809",ty:"UPD",t:"إخفاء رقم الجوال في تقرير العملاء",c:"مكتب نجد",st:"internal_test",pr:"low",due:"الخميس",b:"later",by:"omar",ex:"karim",qa:"mona",est:30,m:0,d:"",ck:[],cm:[],rnd:1,cs:[]},
  {id:"BUG-0149",ty:"BUG",t:"ترتيب الأعمدة في تصدير Excel",c:"مكتب الأمانة",st:"new",pr:"low",due:"الخميس",b:"week",by:"omar",ex:"ahmed",est:60,m:0,d:"",ck:[],cm:[]},
  {id:"UPD-0816",ty:"UPD",t:"حقل رقم الحدود في نموذج العاملة",c:"مكتب الأمانة",st:"new",pr:"medium",due:"الأحد",b:"week",by:"omar",ex:"ahmed",qa:"mona",est:240,m:0,d:"",ck:[],cm:[]},
  {id:"OPS-0034",ty:"OPS",t:"تحديث شهادة SSL لنسخة الأمانة",c:"مكتب الأمانة",st:"on_hold",pr:"medium",due:"9 ديسمبر",b:"later",by:"karim",ex:"ahmed",est:15,m:0,hold:"مستني بيانات الدخول من العميل",d:"",ck:[],cm:[]}];
+const INB=[
+ {id:"n1",i:"message-circle",src:"لايف شات",c:"مكتب نجد",t:"رسالة الدفع بتظهر بالإنجليزي",b:"العميل دفع والرسالة طلعت إنجليزي، وسأل هل اتخصم منه.",at:"من 8 دقايق",hot:1},
+ {id:"n2",i:"mail",src:"إيميل",c:"مؤسسة سواعد",t:"إضافة فرع جديد في تقرير التحصيل",b:"محتاجين نختار الفرع في التقرير.",at:"من ساعة",sug:"UPD-0812"},
+ {id:"n3",i:"phone",src:"مكالمة",c:"مكتب الأمانة",t:"إزاي أطبع عقد التأجير؟",b:"موظف جديد بيسأل عن الطباعة.",at:"أمس"}];
+const HO=[
+ {id:"h1",task:"DATA-0059",from:"mona",to:"ahmed",kind:"review",note:"التصحيح اتعمل على نسخة نجد. قارن الميزان قبل وبعد.",left:["مقارنة الميزان قبل وبعد","حساب العملاء"],at:"11:05",st:"wait"},
+ {id:"h2",task:"UPD-0816",from:"ahmed",to:"karim",kind:"join",note:"الحقل اتضاف في قاعدة البيانات، فاضل الشاشة.",at:"أمس",st:"wait"},
+ {id:"h3",task:"BUG-0149",from:"karim",to:"mona",kind:"review",note:"جاهزة على نسخة الاختبار.",at:"10:40",st:"wait"}];
 /* الرسالة: w كاتب، t وقت، d يوم (0 النهارده، 1 أمس)، b نص، rec سجل، act إجراء موديول، v صوت، f ملف، th ردود، re تفاعلات، pin، me إشارة ليك */
 const m=(w,t,b,x)=>Object.assign({w,t,b,d:0},x||{});
 const CHT={
@@ -160,5 +173,5 @@ const HR={days:[["الأحد 29","09:04","17:06","8:02","ok"],["الخميس 26"
  types:[["leave","calendar-days","إجازة"],["perm","clock","استئذان"],["remote","house","عمل عن بعد"],["fix","map-pin-check","تصحيح حضور"],["exp","receipt","مصروفات"],["loan","banknote","سلفة"],["letter","file-text","خطاب تعريف"]],
  team:[["إجازة يومين من 6 ديسمبر","من رصيده، ومفيش تعارض"],["تصحيح حضور 24 نوفمبر","نسي يسجّل انصراف"]]};
 const mkReq=(id,t,c,k)=>it(id,t,c,"مستني مديرك","a","النهارده","run",["eye","افتح"],k,["اتقدّم","المدير","الموارد"],1,"myRequests");
-return{P,PS,W,E,R,T,CHT,DAYSEG,HR,mkReq,ST,PR};
+return{P,PS,W,E,R,T,INB,HO,CHT,DAYSEG,HR,mkReq,ST,PR};
 })();
