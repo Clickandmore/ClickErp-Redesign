@@ -4,18 +4,22 @@ const X=(n,c="")=>`<i data-lucide="${n}" class="${c}"></i>`,esc=s=>String(s==nul
 const num=n=>`<span class="num">${n}</span>`,clone=o=>JSON.parse(JSON.stringify(o));
 const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")},hms=s=>Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const NOW=()=>800+(Date.now()-T0)/60000,clock=()=>{const n=Math.floor(NOW());return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
-const nm=k=>(D.P[k]||[k])[0],fn=k=>nm(k).split(" ")[0],pst=k=>k===me()?[S.out?"n":S.brk?"a":"g",S.out?"انصرفت":S.brk?"في بريك":"حاضر"]:D.PS[k]||["n",""];
+const nm=k=>(D.P[k]||[k])[0],fn=k=>nm(k).split(" ")[0],pst=k=>k===me()?[S.out||S.noin?"n":S.brk?"a":"g",S.noin?"لسه ماحضرتش":S.out?"انصرفت":S.brk?"في بريك":"حاضر"]:D.PS[k]||["n",""];
 const av=(k,c="")=>k==="click"?`<span class="dk-av ${c} sys"><img src="../assets/desktop/mark-light.svg" alt=""></span>`:`<span class="dk-av ${c} c${Object.keys(D.P).indexOf(k)%6}">${nm(k)[0]}</span>`;
 const avs=k=>`<span class="dk-pr">${av(k,"sm")}<i class="${pst(k)[0]}"></i></span>`;
-const KEY="dk.v2";let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}
-const fresh=r=>{const R=D.R[r],I={};R.w.forEach(w=>{if(D.W[w].r)I[w]=clone(D.W[w].r)});const CH=clone(D.CHT[D.CHOF[r]]).filter(c=>c.k!=="dm"||c.w!==R.me);let n=1;CH.forEach(c=>c.m.forEach(x=>x.i=n++));
- return{T:clone(D.T),I,CH,mi:n,ws:R.w.map(w=>({w,on:1})),home:R.home,run:R.run?{id:R.run,at:Date.now()-72*60000}:null,brk:0,out:0,seg:clone(D.DAYSEG[r]),dr:{},sv:[],sch:[],col:{},dock:0,nt:{task:"app",chat:"app",mod:"site"},bar:1,rem:1,auto:1,wk:[["الأحد",29,478,455,""],["الاثنين",30,612,540,"عدّى نص الليل"]],rep:"",fix:0,ask12:0}};
-let ROLE=D.R[Q.get("role")]?Q.get("role"):(D.R[DB.role]?DB.role:"dev"),S;
+const KEY="dk.v3";let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}
+const fresh=r=>{const R=D.R[r],I={};[...R.w,"hr"].forEach(w=>{if(D.W[w].r)I[w]=clone(D.W[w].r)});const CH=clone(D.CHT[R.ch]).filter(c=>c.k==="dm"?c.w!==R.me:c.k!=="private"||c.s==="hr"||R.w.includes(c.s)||r==="pos");if(r!=="pos"&&!CH.some(c=>c.s==="hr"))CH.push({id:"hrch",k:"public",s:"hr",n:"الموارد-البشرية",de:"أسئلة الحضور والإجازات",u:0,mb:CH[0].mb||[R.me],m:[]});let n=1;CH.forEach(c=>c.m.forEach(x=>x.i=n++));
+ return{T:clone(D.T),I,CH,mi:n,ws:R.w.map(w=>({w,on:1})),home:R.home,run:R.run?{id:R.run,at:Date.now()-72*60000}:null,brk:0,out:0,seg:clone(D.DAYSEG[r]||D.DAYSEG.def),ann:clone(D.HR.ann),tr:R.mgr?clone(D.HR.team):[],inm:542,noin:0,plc:"site",dr:{},sv:[],sch:[],col:{},dock:0,nt:{task:"app",chat:"app",mod:"site"},bar:1,rem:1,auto:1,wk:[["الأحد",29,478,455,""],["الاثنين",30,612,540,"عدّى نص الليل"]],rep:"",fix:0,ask12:0}};
+/* المسار: من رابط المجلد (desktop/recruitment/) أو ?e= */
+const ED=D.E[window.DK_EDITION]?window.DK_EDITION:D.E[Q.get("e")]?Q.get("e"):null;
+const edOk=r=>D.R[r]&&(!ED||D.E[ED].roles.includes(r));
+let ROLE=[Q.get("role"),DB["r:"+(ED||"")],ED&&D.E[ED].roles[0],"dev"].find(edOk),S;
 const load=()=>{S=DB[ROLE]=DB[ROLE]||fresh(ROLE);if(S.run&&Date.now()-S.run.at>6*36e5)S.run.at=Date.now()-72*60000};load();
-const save=()=>{DB.role=ROLE;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}};
+const save=()=>{DB["r:"+(ED||"")]=ROLE;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}};
 const R=()=>D.R[ROLE],me=()=>R().me;
 let V="",STAGE="app",MOD=null,TOAST=[],PAL=null,NET=1,PRES=0,SOLO=0,BARPOP=0,TAB={},SEL={},WT={},WF={},SETT="ws",TMT="day";
-const hasW=w=>S.ws.some(x=>x.w===w),task=id=>hasW("tasks")?S.T.find(t=>t.id===id):null;
+const EDN=()=>D.E[R().e];
+const hasW=w=>(w==="hr"&&!R().kiosk)||S.ws.some(x=>x.w===w),task=id=>hasW("tasks")?S.T.find(t=>t.id===id):null;
 const item=id=>{for(const w in S.I){const r=S.I[w].find(x=>x.id===id);if(r)return Object.assign(r,{w})}return null};
 const rec=id=>task(id)||item(id),wOf=id=>{const t=task(id);if(t)return"tasks";const r=item(id);return r?r.w:null};
 const GEN={"GEN-0001":"اجتماع داخلي","GEN-0002":"إيميلات ومكالمات","GEN-0003":"دعم عام"};
