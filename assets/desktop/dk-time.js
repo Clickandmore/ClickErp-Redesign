@@ -29,7 +29,7 @@ Object.assign(MODS,{
  mid:()=>["الساعة 12، ولسه شغال",`<div class="dk-stp"><p>يوم الاثنين لسه مفتوح والمؤقت شغال. تكمّل عليه ولا تبدأ يوم جديد؟</p></div><div class="dk-pick">${[["c","moon","كمّل على يوم الاثنين","الساعات بتتحسب إضافي على الاثنين لحد "+CUT],["n","sunrise","ابدأ يوم الثلاثاء","الاثنين بيتقفل 00:00"],["o","log-out","قفّل اليوم وانصرف","التقرير بيتبعت دلوقتي"]].map(o=>`<button data-a="mid|${o[0]}">${X(o[1])}<span><b>${o[2]}</b><small>${o[3]}</small></span></button>`).join("")}</div>`],
  timer:()=>["شغّل المؤقت على",pick([...Object.keys(GEN).map(g=>`<button class="sm" data-a="run|${g}">${GEN[g]}</button>`),...S.ws.flatMap(w=>w.w==="tasks"?S.T.filter(t=>t.st!=="closed"):S.I[w.w]||[]).map(t=>`<button data-a="run|${t.id}"><span class="dk-ty ${t.ty||""}">${t.id}</span><span>${esc(t.t)}</span>${t.late||t.tone==="r"?`<small class="late">${t.due}</small>`:""}</button>`)])]});
 EV.pres=()=>{if(!S.run)run(R().w[0]==="tasks"?"UPD-0812":S.I[S.ws[0].w][0].id);PRES=1};
-EV.morn=()=>{S.run=null;S.brk=0;S.out=0;S.seg=[];S.noin=1;S.inm=NOW();goV("today")};
+EV.morn=()=>{S.run=null;S.brk=0;S.out=0;S.seg=[];S.noin=1;S.inm=NOW();fp().ps=[];goV("today")};
 EV.mid=()=>{MOD={k:"mid"}};EV.fix=()=>{S.fix=1;TMT="day";goV("time")};
 EV.end=()=>{say("تقريرك جاهز. لو مابعتّوش هيتبعت لوحده "+CUT+" ويتعلّم «تلقائي»","فاضل ربع ساعة على آخر دوامك","close")};
 EV.site=()=>{const id=R().w[0]==="tasks"?"BUG-0147":S.I[S.ws[0].w][1].id;run(id);say("المؤقت اشتغل من الموقع على "+id,"متابعة من الموقع","rec|"+id)};
