@@ -1732,6 +1732,16 @@
       "id": "finQuoteShow",
       "file": "finQuoteShow.html",
       "title": "تفاصيل عرض السعر"
+    },
+    {
+      "id": "setDesktop",
+      "file": "setDesktop.html",
+      "title": "الإعدادات — برنامج الديسكتوب"
+    },
+    {
+      "id": "desktop",
+      "file": "desktop/index.html",
+      "title": "برنامج Click للديسكتوب (نموذج تفاعلي)"
     }
   ],
   "states": [

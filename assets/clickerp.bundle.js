@@ -3574,7 +3574,7 @@ const DEPTS=[
  {id:"settings",i:"settings",ar:"الإعدادات",en:"Settings",s:"الإعدادات",d:"إعدادات المكتب والمستخدمين والتكاملات",items:[
   A("setHome","layout-grid","كل الإعدادات","All settings"),
   H("الشركة والنسخة"),A("setGeneral","building-2","بيانات الشركة واللغة","Company & language"),A("setBranches","git-branch","الفروع","Branches"),A("setPrint","printer","المستندات والطباعة","Documents & printing"),A("setImport","upload","استيراد البيانات","Data import"),
-  H("المستخدمون ولوحة التحكم"),A("setUsers","shield-check","المستخدمون والصلاحيات","Users & roles"),A("setPanel","monitor-cog","لوحة التحكم والأمان","Panel & security"),A("setAi","sparkles","المساعد الذكي","AI assistant"),
+  H("المستخدمون ولوحة التحكم"),A("setUsers","shield-check","المستخدمون والصلاحيات","Users & roles"),A("setPanel","monitor-cog","لوحة التحكم والأمان","Panel & security"),A("setDesktop","app-window","برنامج الديسكتوب","Desktop app"),A("setAi","sparkles","المساعد الذكي","AI assistant"),
   H("موقع العميل وتطبيقه"),A("setSite","globe","إعدادات الموقع","Website settings"),A("cmsHome","layout-template","محتوى الموقع","Website content"),A("selectWorkers","list-checks","صفحة اختيار العمالة","Select-workers page"),A("setCountry","flag","سياسات الدول","Country policies"),
   H("التواصل والربط"),A("setMessages","bell","الرسائل والتنبيهات","Messages & alerts"),A("setIntegrations","plug","التكاملات","Integrations"),
   H("القوائم المشتركة"),A("setLists","list","القوائم المرجعية","Reference lists"),
@@ -3589,9 +3589,11 @@ const PG_DEPT={all:["recruitment","general","tasks"],ops:["recruitment"],crm:["r
 const PG_RG=["recruitment","general"],PG_R=["recruitment"];
 const PG_ITEM={finQuotes:["general"],"hb-services":PG_R,arrivals:PG_R,finAgents:PG_R,setSite:PG_RG,cmsHome:PG_RG,rentalSettings:PG_R,transferTerms:PG_R,visaSettings:PG_R,claimTypes:PG_R,couponSettings:PG_RG,finSettings:PG_RG,finCommissionRules:PG_RG,tcSettings:["general","tasks"],dashboard:PG_R,reports:PG_RG,recDash:PG_RG,"hb-board":PG_RG,"hb-visits":PG_RG,"hb-alerts":PG_RG,"hb-clients":PG_RG,hbCollect:PG_RG,claims:PG_R,hrWorkers:PG_R,coupons:PG_RG,selectWorkers:PG_R,setCountry:PG_R,setRecruit:PG_R,setRental:PG_R};
 const PG_OPS_DEF=PG_R; /* أي سطر في العمليات من غير تحديد = استقدام بس */
+/* v1.90 — جوّه برنامج الديسكتوب (iframe باسم clickdesk): من غير قائمة الموقع، والبرنامج المختار مايتغيّرش برّه الإطار */
+const PG_EMB=window.name==="clickdesk",PG_ST=PG_EMB?sessionStorage:localStorage;if(PG_EMB){const st=document.createElement("style");st.textContent="#app>.side,#app .top,.prog-note{display:none!important}#app{padding:0!important;display:block!important;grid-template-columns:1fr!important}#app .main{margin:0!important;width:100%!important}";document.head.append(st)}
 const PG_KEY="clickerp-program";
 let PROG=(QP.get("program")||"").trim();
-if(PROGS[PROG]){try{localStorage.setItem(PG_KEY,PROG)}catch(e){}}else{try{PROG=localStorage.getItem(PG_KEY)}catch(e){}if(!PROGS[PROG])PROG="recruitment"}
+if(PROGS[PROG]){try{PG_ST.setItem(PG_KEY,PROG)}catch(e){}}else{try{PROG=PG_ST.getItem(PG_KEY)}catch(e){}if(!PROGS[PROG])PROG="recruitment"}
 window.CERP_PROG=PROG;window.CERP_PROGS=PROGS;
 /* v1.74 — اسم الشركة حسب نوع النسخة: الاستقدام مكتب، العام والمهام شركة خدمات */
 window.CERP_TX=PROG==="recruitment"?{sub:"استقدام وتأجير ونقل خدمات العمالة المنزلية بإجراءات واضحة ومتابعة حتى الوصول.",video:"تعرّف على خطوات الاستقدام في دقيقتين",about:"مكتب الريادة للاستقدام مكتب مرخّص يعمل منذ 2014 في استقدام وتأجير ونقل خدمات العمالة المنزلية، بفروع في الرياض وجدة والدمام."}:{sub:PROG==="general"?"خدمات منزلية بالساعة: نظافة وضيافة ورعاية، بمواعيد مرنة وطاقم مدرّب.":"خدمات الشركة بفريق محترف ومتابعة واضحة لكل طلب.",video:"تعرّف على خدماتنا في دقيقتين",about:"شركة الريادة للخدمات شركة سعودية تعمل منذ 2014، بفروع في الرياض وجدة والدمام."};
@@ -4453,6 +4455,7 @@ const HUB=[
  ["users","المستخدمون ولوحة التحكم","بيأثر على الموظفين: مين يدخل، يشوف إيه، واللوحة شكلها إيه",[
   ["setUsers","shield-check","المستخدمون والصلاحيات","الموظفين، الأدوار، المحذوفين، سجل النشاط","a","2 حساب معلّق"],
   ["setPanel","monitor-cog","لوحة التحكم والأمان","رمز التحقق لدخول الموظفين، شعار اللوحة وخلفية الدخول، فيديو الشرح"],
+  ["setDesktop","app-window","برنامج الديسكتوب","الموديولات لكل دور، والدردشة والإشعارات، والدخول عن بعد، والأجهزة المربوطة"],
   ["setAi","sparkles","المساعد الذكي","ربط Claude و ChatGPT بالنظام بصلاحيات كل موظف"]]],
  ["globe","موقع العميل وتطبيقه","بيأثر على العملاء: اللي بيشوفوه ويحجزوا منه",[
   ["setSite","globe","إعدادات الموقع","الظهور والصيانة، الهوية، التواصل، دخول العميل وطريقة الطلب، الدفع، SEO والتتبع"],
@@ -4558,7 +4561,7 @@ S.setDev=()=>`
   <div>${SEC("calendar-clock","المهام المجدولة",`<div class="fx-acc">${[["تحديث حالات الضمان","يومياً 02:00","g","ناجح"],["معالجة الطلبات المنتهية","كل 30 دقيقة","g","ناجح"],["إرسال تنبيهات العقود","يومياً 09:00","r","فشل — SMS متوقف"],["النسخ الاحتياطي","يومياً 03:00","g","ناجح"]].map(r=>`<div><b>${r[0]}<small style="display:block;color:var(--muted);font-weight:500">${r[1]}</small></b>${ST(r[2],r[3])}</div>`).join("")}</div>`)}
   ${SEC("wrench","أدوات",`<div class="acts2" style="padding:0 20px 18px">${[["database-backup","نسخة احتياطية الآن"],["file-pen","تصحيح فاتورة"],["life-buoy","الاستعادة والفحص"],["megaphone","تحديثات النظام"],["user-check","الدخول كموظف"],["construction","وضع التحديث","danger"]].map(a=>`<button class="atile ${a[2]||""}">${X(a[0])}<span>${a[1]}</span></button>`).join("")}</div>`)}</div></div>`;
 
-Object.assign(T,{setHome:{ar:"الإعدادات",en:"Settings"},setGeneral:{ar:"بيانات الشركة واللغة",en:"Company & language"},setPanel:{ar:"لوحة التحكم والأمان",en:"Panel & security"},setSite:{ar:"إعدادات الموقع",en:"Website settings"},setRecruit:{ar:"إعدادات الاستقدام والسير",en:"Recruitment & CV settings"},setRental:{ar:"قواعد عقد التأجير",en:"Rental contract rules"},setUsers:{ar:"المستخدمون",en:"Users"},setRoles:{ar:"الأدوار والصلاحيات",en:"Roles"},setBranches:{ar:"الفروع",en:"Branches"},setLists:{ar:"القوائم المرجعية",en:"Reference lists"},setMessages:{ar:"الرسائل والتنبيهات",en:"Messages & alerts"},setIntegrations:{ar:"التكاملات",en:"Integrations"},setImport:{ar:"استيراد البيانات",en:"Data import"},setAi:{ar:"المساعد الذكي",en:"AI assistant"},setSupport:{ar:"الدعم",en:"Support"},setDev:{ar:"المطوّر",en:"Developer"}});
+Object.assign(T,{setDesktop:{ar:"برنامج الديسكتوب",en:"Desktop app"},setHome:{ar:"الإعدادات",en:"Settings"},setGeneral:{ar:"بيانات الشركة واللغة",en:"Company & language"},setPanel:{ar:"لوحة التحكم والأمان",en:"Panel & security"},setSite:{ar:"إعدادات الموقع",en:"Website settings"},setRecruit:{ar:"إعدادات الاستقدام والسير",en:"Recruitment & CV settings"},setRental:{ar:"قواعد عقد التأجير",en:"Rental contract rules"},setUsers:{ar:"المستخدمون",en:"Users"},setRoles:{ar:"الأدوار والصلاحيات",en:"Roles"},setBranches:{ar:"الفروع",en:"Branches"},setLists:{ar:"القوائم المرجعية",en:"Reference lists"},setMessages:{ar:"الرسائل والتنبيهات",en:"Messages & alerts"},setIntegrations:{ar:"التكاملات",en:"Integrations"},setImport:{ar:"استيراد البيانات",en:"Data import"},setAi:{ar:"المساعد الذكي",en:"AI assistant"},setSupport:{ar:"الدعم",en:"Support"},setDev:{ar:"المطوّر",en:"Developer"}});
 Object.keys(S).forEach(k=>{screens[k]=S[k]});
 })();
 /* ===== v1.66 — الإعدادات فعّالة: محرك واحد لكل شاشات الإعدادات =====
@@ -4585,7 +4588,7 @@ const data=(k,seed)=>{if(DB.data[k]==null)DB.data[k]=typeof seed==="function"?se
 const LOG=(pg,items,reason)=>{const t=Date.now();items.forEach((x,i)=>DB.log.unshift(Object.assign({id:t+"-"+i+"-"+Math.random().toString(36).slice(2,6),t,by:ME,page:pg,sec:"",label:"",from:"",to:"",kind:"set",reason:reason||""},x)));if(DB.log.length>2000)DB.log.length=2000;persist();updHist()};
 
 /* الشاشات اللي المحرك بيشتغل عليها — إعدادات النظام + إعدادات كل إدارة */
-const SXP=["setGeneral","setPanel","setSite","setRecruit","setRental","setBranches","setLists","setMessages","setIntegrations","setImport","setAi","setUsers","finSettings","hrSettings","tcSettings","visaSettings","rentalSettings","hb-services","transferTerms","claimTypes","finCommissionRules","couponSettings"];
+const SXP=["setGeneral","setPanel","setDesktop","setSite","setRecruit","setRental","setBranches","setLists","setMessages","setIntegrations","setImport","setAi","setUsers","finSettings","hrSettings","tcSettings","visaSettings","rentalSettings","hb-services","transferTerms","claimTypes","finCommissionRules","couponSettings"];
 const SEG=["req","def","opt","hide"];
 let F=[],ROOT=null,QUIET=0;
 const own=el=>{for(const a of el.attributes){if(a.name.startsWith("data-")&&!a.name.startsWith("data-sx-"))return true}return false};
@@ -7251,7 +7254,7 @@ const {X,SEC,KV,TAG,SW,ROW,FLD,SEL,INP,TXT,B,HEAD}=window.CXH;
 const {tcTabs,PPL}=window.TCX;
 const {av,CL}=window.KBX;
 const {BOARD,FIELD}=window.KB2;
-window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["tcQA","tcCardQA","tcQALib","tcReview"]);
+window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["tcQA","tcCardQA","tcQALib","tcReview","setDesktop"]);
 const IDEA=()=>"";
 const NEWT=`<span class="tag a hm-new">جديد</span>`;
 const S={};
