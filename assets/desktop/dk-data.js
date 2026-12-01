@@ -74,8 +74,8 @@ const E={
  pos:{n:"Click الكاشير",s:"شاشة البيع في وضع مقفول",i:"monitor-smartphone",url:"desktop/pos/",pg:"general",roles:["pos"],for:"جهاز الكاشير"}};
 const CS_="شركة الريادة للخدمات",CR="مكتب الريادة للاستقدام",CT_="شركة الريادة التجارية";
 const R={
- dev:{e:"tasks",n:"مطوّر",co:CS_,me:"ahmed",w:["tasks"],home:"tasks",run:"UPD-0812",ch:"tasks"},
- lead:{e:"tasks",n:"مدير الفريق",co:CS_,me:"omar",w:["team","tasks"],home:"team",ch:"tasks",mgr:["ahmed","mona","karim","sara"]},
+ dev:{e:"tasks",n:"مطوّر",co:"شركة الريادة للتقنية",me:"ahmed",w:["tasks"],home:"tasks",run:"UPD-0812",ch:"tasks"},
+ lead:{e:"tasks",n:"مدير الفريق",co:"شركة الريادة للتقنية",me:"omar",w:["team","tasks"],home:"team",ch:"tasks",mgr:["ahmed","mona","karim","sara"]},
  rec:{e:"recruitment",n:"تنسيق العقود",co:CR,me:"huda",w:["contracts","orders"],home:"contracts",run:"عقد 2231",ch:"rec"},
  recm:{e:"recruitment",n:"مدير العمليات",co:CR,me:"nasser",w:["ops","contracts","orders"],home:"ops",ch:"rec",mgr:["huda","laila","salma"]},
  hous:{e:"recruitment",n:"التأجير والإيواء",co:CR,me:"salma",w:["rental","housing"],home:"rental",ch:"rec"},
