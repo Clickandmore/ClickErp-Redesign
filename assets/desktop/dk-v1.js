@@ -50,7 +50,7 @@ A.pft=k=>{PF[k]=PF[k]?0:1};
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.c;if(k&&k.startsWith("pf.")){PF[k.slice(3)]=e.target.value;render()}else if(k==="fw"){FW=e.target.value;render()}});
 document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches("[data-fq]")){FQ=e.target.value;render()}});
 /* ---------- الفريق ---------- */
-const teamAll=()=>`<div class="dk-hr"><div class="dk-hh"><h2>الفريق كله</h2></div><div class="tw"><table class="dk-cmpt"><thead><tr><th>الزميل</th><th>دلوقتي</th><th>النهارده</th><th>الأسبوع</th><th></th></tr></thead><tbody>${R().mgr.map((k,i)=>`<tr><th><button class="pnm" data-a="prof|${k}">${nm(k)}</button></th><td>${pst(k)[1]}</td><td class="num">${pst(k)[0]==="n"?"7:10":"3:"+(12+i*7)}</td><td class="num">${18+i}:${20+i*5}</td><td><span class="dk-bg">${ic("headphones","كلّمه","callk|"+k)}${ic("message-circle","راسله","dmto|"+k)}</span></td></tr>`).join("")}</tbody></table></div></div>`;
+const teamAll=()=>`<div class="dk-hr"><div class="dk-hh"><h2>الفريق كله</h2></div><div class="tw"><table class="dk-cmpt"><thead><tr><th>الزميل</th><th>دلوقتي</th><th>النهارده</th><th>الأسبوع</th><th></th></tr></thead><tbody>${R().mgr.map((k,i)=>`<tr><th><button class="pnm" data-a="prof|${k}">${nm(k)}</button></th><td>${pst(k)[1]}</td><td class="num">${pst(k)[0]==="n"?"7:10":"3:"+(12+i*7)}</td><td class="num">${18+i}:${20+i*5}</td><td><span class="dk-bg">${FEAT.call?ic("headphones","كلّمه","callk|"+k):""}${ic("message-circle","راسله","dmto|"+k)}</span></td></tr>`).join("")}</tbody></table></div></div>`;
 A.askp=(k,id,q)=>{A.dmto(k);const key=CHN;S.dr[key]=Object.assign(S.dr[key]||{},{rec:id,b:q});focusKey(key)};
 /* ---------- البار ---------- */
 let BL=0,BC="";
