@@ -166,6 +166,40 @@ work_time_entries: id, admin_id, subject_type (contract|order|constraint|request
 | GET/POST/DELETE | `chat/scheduled` | إرسال بعدين |
 | GET | `chat/presence?ids=` | حالة الزملاء، والتفاصيل بصلاحية الحضور |
 
+### مسارات شاشات v1.94–v1.98
+| الطريقة | المسار | الوظيفة والمصدر | نسخة |
+|---|---|---|---|
+| GET | `qa/queue` · `qa/tasks/{id}` | طابوري، والحالات والتسليم والجولة (`QaService::queue/payload`) | 0.2 |
+| POST | `qa/cases/{id}/result` | `{result: pass/fail/block/clear, actual, notify, files[]}` (`record`)؛ `actual` إلزامي مع fail و block | 0.2 |
+| POST | `qa/tasks/{id}/brief` · `cases` · `handover` · `receive` · `finish` | نفس `QaService`، و`readiness` في رد التفاصيل | 0.2 |
+| POST | `qa/cases/{id}/bug` | `spawnBug` | 0.2 |
+| GET/POST | `inbox` · `inbox/{id}/convert` · `merge` · `dismiss` | `IntakeService`، والشبيه في الرد | 0.2 |
+| GET/POST | `handoffs` · `{id}/accept` · `return` · `remind` | `TcHandoff` | 0.2 |
+| PATCH/POST | `tasks/{id}` · `tasks/{id}/share` · `tasks/{id}/files` · `GET tasks/{id}/activity` | تعديل، ورابط العميل، وملفات، وسجل | 0.2 |
+| POST | `tasks/{id}/deliver` · `client-result` | مسؤول التسليم وموعد المتابعة، وقبول أو رجوع | 0.2 |
+| POST | `timer/idle` | `{since, choice: resume/break/work}` (`reportIdle` و`resumeAfterAway`). المدة من إعداد الشركة | 0.2 |
+| GET | `timer/recent` | آخر الشغل، وإجمالي اليوم | 0.2 |
+| GET/PUT | `notifications` · `notifications/{id}` · `notification-prefs` · `dnd` | القراءة والتأجيل والإيقاف. `NotificationPrefs` تتوسع للشات والموارد | 0.3 |
+| GET | `people` · `people/{id}` · PUT `me/note` · `me/vip` | الشغل بـ `VisibleTasksScope`، والحضور للمدير المباشر بس، والجوال بإعداد شركة | 0.3 |
+| GET/DELETE | `files?kind=&from=&in=&q=` · `files/{id}` · `files/{id}/preview` | ملفاتي. الصلاحية من مكان الملف، وتتفحص في القائمة والفتح والمعاينة | 0.3 |
+| GET | `search?q=&from=&in=&date=&has_file=&mentions=` | رسائل (ومعاها التفريغ) وملفات وشغل وزملاء | 0.3 |
+| POST | `chat/messages/{id}/remind` · `forward` · `unread` | التحويل من محادثة خاصة بتنبيه | 0.3 |
+| POST | `chat/messages` بـ `urgent` | للمدير بس، وبيعدّي الهدوء. حد يومي | 0.3 |
+| GET | `team` · `team/people` | الكل بساعات اليوم والأسبوع (`TeamService`) | 0.3 |
+| — | ملخص الصبح | أمر مجدول يكتب رسالة نظام في قناة القسم من تقارير امبارح و`tomorrow_note` | 0.3 |
+| — | `GitHubTaskController` | الدمج يسجّل ويبلّغ القناة، وينقل لـ«جاهز للنشر» لو كل الحالات ناجحة بس | 0.3 |
+
+**قواعد**
+- رقم المهمة في نص الرسالة بيتحوّل كارت عند العرض، بصلاحية القارئ. من غير صلاحية الرقم نص عادي.
+- الرسالة المتحوّلة لمهمة: `tc_tasks.source_message_id`، وكل تغيير حالة بيكتب رد نظام في موضوعها.
+- #عام: عمود `chat_channels.post_policy` (all / managers). الرد في الموضوع مسموح للأعضاء.
+- التعديل والحذف في 15 دقيقة من السيرفر، مش من الواجهة.
+- `day/close`: لو الفاضي 10 دقايق أو أكتر، `gap_reason` إلزامي. و`tomorrow_note` اختياري.
+- العاجل و«لسه شغال؟» بيعدّوا الإيقاف والهدوء.
+- **بعد v1:** المكالمات. **مقفول لحد القرار:** السؤال المجهول، وشرطه إن السيرفر مايخزّنش المرسل ولا الجهاز ولا IP.
+
+جداول: `tc_tasks.source_message_id` · `chat_channels.post_policy` · `chat_messages.urgent` · `admin_notifications.snoozed_until` · `admin_status_notes` · `admin_vips` · `chat_reminders` · `day_reports.tomorrow_note/gap_reason`.
+
 ### من الإدارة (بجلسة الموقع، `v2.desktop.*`)
 `GET/PUT settings` · `GET/PUT layouts` · `GET devices` · `DELETE devices/{id}`.
 
