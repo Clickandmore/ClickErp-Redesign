@@ -172,6 +172,28 @@ def services(files):
         n = {x for f in files for x in re.findall(r'\b(\w+(?:Service|Accounting|Calculator|Engine))\b', F[f])}
         SVT[files] = h(*[norm(F[q]) for x in sorted(n) for q in CLS.get(x, [])[:2]])
     return SVT[files]
+ACTN = {'index': 'قائمة', 'create': 'إضافة', 'store': 'حفظ', 'edit': 'تعديل', 'update': 'تحديث', 'destroy': 'حذف', 'show': 'تفاصيل', 'cancel': 'إلغاء', 'export': 'تصدير', 'print': 'طباعة', 'import': 'استيراد', 'trash': 'المحذوفات', 'archive': 'الأرشيف', 'preview': 'معاينة', 'clients': 'العملاء'}
+def ar_text(t):
+    """أول نص عربي في مقطع: ترجمة أو نص مكتوب."""
+    for m in re.finditer(r'''(?:__|trans|@lang)\(\s*['"]([\w.:\-]+)['"]|>\s*([^<>{}]*[\u0600-\u06ff][^<>{}]*?)\s*<''', t):
+        v = LANG.get(m[1]) if m[1] else m[2]
+        if v and 1 < len(v) < 45 and re.search('[\u0600-\u06ff]', v): return re.sub(r'\s*[:*]\s*$', '', v.strip())
+    return ''
+def label(tok, kind, t):
+    """اسم مفهوم للناقص: ليبل الحقل أو نص الزرار في الشاشة القديمة."""
+    if kind == 'fields':
+        i = re.search(r'''name=["']''' + re.escape(tok) + r'''[\["']''', t)
+        if not i: return ''
+        seg = t[max(0, i.start() - 700):i.start()]
+        ls = list(re.finditer(r'<label\b.*?</label>', seg, flags=re.S))
+        return ar_text(ls[-1][0]) if ls else ''
+    if kind == 'actions':
+        last = tok.split('.')[-1]
+        if last in ('store', 'update', 'create', 'edit', 'destroy', 'show', 'index'): return ACTN[last]
+        i = re.search(r'''href=["']\{\{\s*route\(\s*['"]''' + re.escape(tok) + r'''['"]''', t)
+        v = ar_text(t[i.end():i.end() + 350].split('</a>')[0] + '<') if i else ''
+        return v or ACTN.get(tok.split('.')[-1], '')
+    return ''
 rows = []; 
 PART = re.compile(r'(^|/)(_[^/]*|partials|parts|tabs|components|modals?|includes?|sections|table|form|rows?)(/|\.|$)')
 pairs = sorted(p for p in BL if not re.search(r'superadmin|print|_pdf|receipt', p) and not p.endswith('.v2.blade.php') and p.replace('.blade.php', '.v2.blade.php') in BL)
@@ -227,7 +249,12 @@ for old in pairs:
     us = [u for c, n, _ in ctl for u, _n in URI.get(os.path.basename(c)[:-4] + '@' + n, []) if not u.startswith(('api/', '_'))]
     us = sorted(set(us), key=lambda u: (u.count('{'), len(u)))
     tpl = next((x for x in re.findall(r'''@(?:extends|include)\(\s*['"]([\w.:\-]+)['"]''', STR.get(new) or '') if x != 'v2.layouts.app' and not SHELL.match(x)), '')
-    rows.append(dict(id=vn, u=us[0] if us else '', tpl=tpl, f=old, t=nm, a=ACT.get(last, last), dir=stem.rsplit('/', 1)[0], m=modof(old), part=part, c=ck))
+    lab = {}
+    for k in ('fields', 'actions'):
+        for x in ck[k][3] + [y[0] for y in ck[k][4]]:
+            v = label(x, k, to)
+            if v: lab[x] = v
+    rows.append(dict(id=vn, lab=lab, u=us[0] if us else '', tpl=tpl, f=old, t=nm, a=ACT.get(last, last), dir=stem.rsplit('/', 1)[0], m=modof(old), part=part, c=ck))
 TC = collections.Counter(r['tpl'] for r in rows)
 for r in rows:
     if TC[r['tpl']] < 4: r['tpl'] = ''
