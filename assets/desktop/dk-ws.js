@@ -25,7 +25,7 @@ Object.assign(MODS,{
  wctx:m=>[wsN(m.r),pick([["app-window","في شباك لوحدها","wwin|"+m.r],["arrow-up","طلّعها لفوق","wup|"+m.r],["unlink","افصلها","wrm|"+m.r]].map(o=>`<button data-a="${o[2]}">${X(o[0])}<span>${o[1]}</span></button>`))]});
 A.wup=r=>{MOD=null;const i=DB.ws.indexOf(r);if(i>0)[DB.ws[i-1],DB.ws[i]]=[DB.ws[i],DB.ws[i-1]]};
 F.wadd=f=>{const c=f.elements.c.value.trim();if(!/^https:\/\//.test(f.elements.u.value.trim())||c.length!==8)return say("راجع الرابط والكود");const r=["branch","acc","rec","lead"].find(r=>!DB.ws.includes(r));DB.ws.push(r);MOD=null;goWs(r);say("اتربطت «"+wsN(r)+"»")};
-EV.other=()=>{const r=DB.ws.find(x=>x!==ROLE);if(!r)return say("ضيف شركة تانية الأول");const o=inWs(r,()=>{const c=S.CH.find(c=>c.k==="dm");c.m.push({i:S.mi++,w:c.w,t:clock(),d:0,b:"محتاجك في موضوع لما تفضى."});c.u++;return[c.id,nm(c.w)]});if(DB.ntf!==0)say("محتاجك في موضوع لما تفضى.",wsN(r)+" · "+o[1],"ws2|"+r+"|chan|"+o[0])};
+EV.other=()=>{const r=DB.ws.find(x=>x!==ROLE);if(!r)return say("ضيف شركة تانية الأول");const o=inWs(r,()=>{const c=S.CH.find(c=>c.k==="dm");c.m.push({i:S.mi++,w:c.w,t:clock(),d:0,b:"محتاجك في موضوع لما تفضى."});c.u++;return[c.id,nm(c.w)]});if(DB.ntf!==0)notify("dm","click",wsN(r)+" · "+o[1],"محتاجك في موضوع لما تفضى.","ws2|"+r+"|chan|"+o[0])};
 document.addEventListener("click",e=>{if(WSM&&!e.target.closest(".dk-sw")){WSM=0;render()}});
 window.addEventListener("blur",()=>{if(WSM){WSM=0;render()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&WSM){WSM=0;render()}});
