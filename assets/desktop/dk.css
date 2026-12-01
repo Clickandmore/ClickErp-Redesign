@@ -203,3 +203,4 @@ html,body.dk-body{height:100%;overflow:hidden}
 .fp-err{display:flex;gap:8px;align-items:center;color:var(--red);font-size:13.5px;margin:0 0 10px}
 .fp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
 .fp-hero{display:flex;gap:14px;align-items:center;border-radius:12px;padding:15px 18px;margin-bottom:16px;flex-wrap:wrap}.fp-hero>div{flex:1;min-width:200px}.fp-hero b,.fp-hero small{display:block}.fp-hero.g{background:var(--green-soft)}.fp-hero.a{background:#fff0d2}.fp-hero.r{background:#fde8e6}#dk .fp-hero>svg{width:24px;height:24px}
+#dk .fp-kv b,#dk .fp-kv small{display:block;text-align:right}.fp-steps .dk-b+.dk-b{margin-inline-start:8px}
