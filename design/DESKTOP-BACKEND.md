@@ -210,6 +210,9 @@ GET modules/contracts/items/2231
 - الكاشير بيتربط بكود جهاز مش بحساب موظف، ومالوش باك اند على main لسه. نوع المحاسبة التجاري كمان محتاج تأكيد من فريق التجارة.
 - شركة غيّرت نوعها: البرنامج بيعيد `bootstrap` ويتغيّر من غير تنزيل جديد.
 
+## 9.2 المساحات
+الموظف ممكن يربط البرنامج بأكتر من نسخة. السيرفر مايعرفش عن الباقي، فمفيش API جديد غير: `features.allow_multi_workspace` في `bootstrap`، وكل المسارات بتوكن النسخة. `timer/stop` لازم تبقى آمنة للتكرار. التفاصيل في `DESKTOP-ROADMAP.md`.
+
 ## 10. الجداول
 `desktop_devices` (admin_id, name, os, version, token_hash unique, last_seen_at, last_ip, revoked_at, revoked_by) ·
 `desktop_pair_codes` (admin_id, code_hash, expires_at, used_at) · `desktop_web_links` (device_id, token_hash, route, params, expires_at, used_at) ·

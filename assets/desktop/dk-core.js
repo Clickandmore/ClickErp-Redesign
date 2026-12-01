@@ -4,8 +4,10 @@ const X=(n,c="")=>`<i data-lucide="${n}" class="${c}"></i>`,esc=s=>String(s==nul
 const num=n=>`<span class="num">${n}</span>`,clone=o=>JSON.parse(JSON.stringify(o));
 const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")},hms=s=>Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const NOW=()=>800+(Date.now()-T0)/60000,clock=()=>{const n=Math.floor(NOW());return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};
-const nm=k=>(D.P[k]||[k])[0],fn=k=>nm(k).split(" ")[0],pst=k=>k===me()?[S.out||S.noin?"n":S.brk?"a":"g",S.noin?"لسه ماحضرتش":S.out?"انصرفت":S.brk?"في بريك":"حاضر"]:D.PS[k]||["n",""];
-const av=(k,c="")=>k==="click"?`<span class="dk-av ${c} sys"><img src="../assets/desktop/mark-light.svg" alt=""></span>`:`<span class="dk-av ${c} c${Object.keys(D.P).indexOf(k)%6}">${nm(k)[0]}</span>`;
+/* في المساحات: نفس الشخص له حساب في كل شركة */
+const MULTI=!!window.DK_MULTI,OWN="خالد منصور";
+const nm=k=>MULTI&&k===me()?OWN:(D.P[k]||[k])[0],fn=k=>nm(k).split(" ")[0],pst=k=>k===me()?[S.out||S.noin?"n":S.brk?"a":"g",S.noin?"لسه ماحضرتش":S.out?"انصرفت":S.brk?"في بريك":"حاضر"]:D.PS[k]||["n",""];
+const av=(k,c="")=>k==="click"?`<span class="dk-av ${c} sys"><img src="../assets/desktop/mark-light.svg" alt=""></span>`:`<span class="dk-av ${c} c${MULTI&&k===me()?0:Object.keys(D.P).indexOf(k)%6}">${nm(k)[0]}</span>`;
 const avs=k=>`<span class="dk-pr">${av(k,"sm")}<i class="${pst(k)[0]}"></i></span>`;
 const KEY="dk.v3";let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}
 const fresh=r=>{const R=D.R[r],I={};[...R.w,"hr"].forEach(w=>{if(D.W[w].r)I[w]=clone(D.W[w].r)});const CH=clone(D.CHT[R.ch]).filter(c=>c.k==="dm"?c.w!==R.me:c.k!=="private"||c.s==="hr"||R.w.includes(c.s)||r==="pos");if(r!=="pos"&&!CH.some(c=>c.s==="hr"))CH.push({id:"hrch",k:"public",s:"hr",n:"الموارد-البشرية",de:"أسئلة الحضور والإجازات",u:0,mb:CH[0].mb||[R.me],m:[]});let n=1;CH.forEach(c=>c.m.forEach(x=>x.i=n++));
@@ -13,9 +15,11 @@ const fresh=r=>{const R=D.R[r],I={};[...R.w,"hr"].forEach(w=>{if(D.W[w].r)I[w]=c
 /* المسار: من رابط المجلد (desktop/recruitment/) أو ?e= */
 const ED=D.E[window.DK_EDITION]?window.DK_EDITION:D.E[Q.get("e")]?Q.get("e"):null;
 const edOk=r=>D.R[r]&&(!ED||D.E[ED].roles.includes(r));
-let ROLE=[Q.get("role"),DB["r:"+(ED||"")],ED&&D.E[ED].roles[0],"dev"].find(edOk),S;
-const load=()=>{S=DB[ROLE]=DB[ROLE]||fresh(ROLE);if(S.run&&Date.now()-S.run.at>6*36e5)S.run.at=Date.now()-72*60000};load();
-const save=()=>{DB["r:"+(ED||"")]=ROLE;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}};
+if(MULTI&&!Array.isArray(DB.ws))DB.ws=["acc","rec","dev"];
+let ROLE=MULTI?[Q.get("role"),DB["r:m"],DB.ws[0]].find(r=>DB.ws.includes(r)):[Q.get("role"),DB["r:"+(ED||"")],ED&&D.E[ED].roles[0],"dev"].find(edOk),S;
+const stOf=r=>{const k=MULTI?"m:"+r:r;if(!DB[k]){let s=fresh(r);if(MULTI){s=JSON.parse(JSON.stringify(s).split(D.P[D.R[r].me][0]).join(OWN));if(r!==DB.ws[0])s.run=null}DB[k]=s}return DB[k]};
+const load=()=>{S=stOf(ROLE);if(S.run&&Date.now()-S.run.at>6*36e5)S.run.at=Date.now()-72*60000};load();
+const save=()=>{DB["r:"+(MULTI?"m":ED||"")]=ROLE;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}};
 const R=()=>D.R[ROLE],me=()=>R().me;
 let V="",STAGE="app",MOD=null,TOAST=[],PAL=null,NET=1,PRES=0,SOLO=0,BARPOP=0,TAB={},SEL={},WT={},WF={},SETT="ws",TMT="day";
 const EDN=()=>D.E[R().e];
@@ -38,7 +42,7 @@ const icons=()=>{if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}
 /* المؤقت: واحد شغال، وكل توقف بيتحول لفترة في شريط اليوم */
 const addSeg=(id,t,a,b,k)=>{if(b-a>=1)S.seg.push([id,t,a,b,k])};
 const stop=()=>{if(!S.run)return;const b=NOW(),a=b-(Date.now()-S.run.at)/60000,t=rec(S.run.id);if(t)t.m=(t.m||0)+(b-a);addSeg(S.run.id,runName(),a,b,GEN[S.run.id]?"n":"g");S.run=null};
-const run=id=>{stop();if(S.brk)endBrk();S.out=0;const t=task(id);S.run={id,at:Date.now()};if(t){t.nw=0;if(t.b==="inbox")t.b="today";if((t.st==="new"||t.st==="on_hold")&&t.ex===me()){t.st="in_progress";t.hold=""}}};
+const run=id=>{stop();if(MULTI&&DB.one!==0)DB.ws.filter(r=>r!==ROLE).forEach(r=>inWs(r,()=>{if(S.run){const n=S.run.id;stop();say("مؤقت "+n+" في «"+wsN(r)+"» وقف")}}));if(S.brk)endBrk();S.out=0;const t=task(id);S.run={id,at:Date.now()};if(t){t.nw=0;if(t.b==="inbox")t.b="today";if((t.st==="new"||t.st==="on_hold")&&t.ex===me()){t.st="in_progress";t.hold=""}}};
 const endBrk=()=>{addSeg("","بريك",S.brkAt||NOW(),NOW(),"b");S.brk=0};
 const goV=v=>{V=v;STAGE="app"};
 const openS=(w,p)=>{if(!hasW(w))w=S.ws[0].w;goV("w:"+w);TAB[w]=TAB[w]||[];if(!TAB[w].includes(p))TAB[w].push(p);if(TAB[w].length>5)TAB[w].shift();TAB[w+"On"]=p};

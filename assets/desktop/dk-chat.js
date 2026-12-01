@@ -9,7 +9,7 @@ const unread=()=>S.CH.reduce((n,c)=>n+cBadge(c),0);
 const readC=c=>{if(c.u){c.nl=c.m.length-c.u;c.u=0}};
 const mkM=(b,x)=>Object.assign({i:S.mi++,w:me(),t:clock(),d:0,b},x||{});
 const secName=s=>s==="co"?"الشركة":s==="dm"?"الرسائل المباشرة":s==="hr"?"الموارد البشرية":(D.W[s]||{}).n||s;
-const bodyH=s=>esc(s).replace(/@(\S+ \S+)/g,(q,n)=>Object.values(D.P).some(p=>p[0]===n)?`<mark>@${n}</mark>`:q).replace(/\n/g,"<br>");
+const bodyH=s=>esc(s).replace(/@(\S+ \S+)/g,(q,n)=>(n===OWN||Object.values(D.P).some(p=>p[0]===n))?`<mark>@${n}</mark>`:q).replace(/\n/g,"<br>");
 const wave=v=>`<span class="wv">${Array.from({length:34},(_,k)=>`<i style="height:${5+Math.abs(Math.sin(k*1.7+v.s)*Math.cos(k*.6))*17}px"></i>`).join("")}</span>`;
 const prev=x=>x.del?"رسالة محذوفة":x.b||(x.v?"مذكرة صوتية":x.act?x.act.t:x.f?x.f[0]:"");
 const msgH=(c,x,o={})=>{const mine=x.w===me(),A1=o.ro;if(x.sys)return `<div class="dk-sys">${esc(x.b)}</div>`;
