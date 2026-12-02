@@ -4359,7 +4359,7 @@ S.hrAttendance=()=>{
  return `
  ${IDEA("خريطة الشهر: كل موظف صف وكل يوم مربع بلونه، فيظهر بنظرة من يتأخر كثيراً أو يغيب أياماً متكررة — بدل جدول سجلات طويل يوماً بيوم. وتحتها قائمة اليوم لمن يحتاج تعديلاً.")}
  ${HEAD("الحضور والانصراف","نوفمبر 2026 · 42 موظف",B("ghost","upload","رفع ملف بصمة",'data-go="hrPunchImport"')+B("ghost","users","إدخال جماعي")+B("primary","plus","تسجيل حضور"))}
- ${TABS([["hrAttendance","clock","الحضور"],["hrPunchImport","upload","رفع ملفات البصمة"],["hrRemote","house","العمل عن بعد"]],"hrAttendance")}
+ ${TABS([["hrAttendance","clock","الحضور"],["hrPunchImport","upload","رفع ملفات البصمة"],["hrDevices","fingerprint","أجهزة البصمة"],["hrRemote","house","العمل عن بعد"]],"hrAttendance")}
  <div class="statgrid">${STAT("g","user-check","نسبة الحضور هذا الشهر","94%",1)+STAT("a","clock-alert","تأخيرات","27")+STAT("r","user-x","غياب","4")+STAT("n","calendar-days","أيام إجازة","18")}</div>
  <div class="cx-info" style="margin:0 0 14px">${X("info")}<span><b>قواعد الوقت ${NW8}</b> 8 ساعات يومياً أو 48 أسبوعياً، وفي رمضان 6 / 36 للمسلمين. الإضافي = أجر الساعة + 50% من الأساسي وبموافقة مسبقة. البصمة في يوم عطلة تُفتح للمدير: إضافي أو يوم بديل. ولا يجوز أكثر من 5 ساعات متصلة دون راحة 30 دقيقة، والعمل في يوم الراحة الأسبوعية يُظهر تنبيهاً للمدير.</span></div>
  <div class="fbar"><div class="fb"><label>الشهر</label>${SEL(["نوفمبر 2026","أكتوبر 2026"])}</div><div class="fb"><label>القسم</label>${SEL(["كل الأقسام","المبيعات","خدمة العملاء"])}</div><div class="fb grow"><label>الموظف</label><div class="inp">${X("search")}<input placeholder="اسم الموظف"></div></div></div>
@@ -10890,7 +10890,7 @@ const docTabs=on=>TABS([["hrDocuments","folder-check","الوثائق والإق
 const payTabs=on=>TABS([["hrPayroll","users","رواتب الموظفين"],["hrPayrollRun","user-round","مسير العاملات"],["hrWps","shield-check","حماية الأجور"],["hrGosi","landmark","التأمينات"],["hrEntries","book-open","القيود"]],on);
 const perfTabs=on=>TABS([["hrPerformance","target","التقييمات"],["hrReview","clipboard-check","تقييم موظف"],["hrSurvey","message-square-heart","تقييم الإدارة"]],on);
 window.HRST=on=>TABS([["hrSettings","sliders-horizontal","الإعدادات العامة"],["hrEstablishments","building-2","المنشآت والكفالة"],["hrApprovalFlows","git-branch","أنواع الطلبات والاعتماد"],["hrCompliance","scale","قواعد نظام العمل"]],on);
-const timeTabs=on=>TABS([["hrAttendance","clock","الحضور"],["hrPunchImport","upload","رفع ملفات البصمة"],["hrRemote","house","العمل عن بعد"]],on);
+const timeTabs=on=>TABS([["hrAttendance","clock","الحضور"],["hrPunchImport","upload","رفع ملفات البصمة"],["hrDevices","fingerprint","أجهزة البصمة"],["hrRemote","house","العمل عن بعد"]],on);
 
 /* ================= 1) الوثائق والإقامات ================= */
 const DOCS=[
@@ -12162,7 +12162,7 @@ S.hrRenewal=()=>{const z=Z.renew,c=RN(),who=z.who.split(" — ")[0];
 S.hrPunchImport=()=>{const z=Z.punch,m=(z.map[107]?9:0)+(z.map[112]?4:0),un=13-m,valid=1246+m;
  const ok=[!!z.f.file,1,un===0,!!z.f.file,0];
  if(z.done)return `<div id="h17-punch">${HEAD("رفع ملفات البصمة","اعتُمد الملف.",B("ghost","","الحضور",'data-go="hrAttendance"'),["hrAttendance","الحضور"])}${timeTabs("hrPunchImport")}${OKC(`تم اعتماد ${valid.toLocaleString("en-US")} بصمة`,"attlog.dat · فرع جدة · 1–15 نوفمبر · تجوهلت 22 مكررة"+(un?` و${un} لأكواد غير مربوطة`:"")+" و3 بتاريخ غير مقروء.",B("primary","clock","الحضور",'data-go="hrAttendance"')+B("ghost","upload","رفع ملف آخر",'data-h17="punch:reset:1"'))}</div>`;
- return `<div id="h17-punch">${HEAD(`رفع ملفات البصمة ${NW}`,"بنمط «إضافة سيرة ذاتية»: الجهاز والقالب من اللوحة، ثم الملف ← الأعمدة ← ربط الموظفين ← المعاينة والاعتماد.",B("ghost","cpu","الأجهزة المربوطة"),["hrAttendance","الحضور"])}
+ return `<div id="h17-punch">${HEAD(`رفع ملفات البصمة ${NW}`,"بنمط «إضافة سيرة ذاتية»: الجهاز والقالب من اللوحة، ثم الملف ← الأعمدة ← ربط الموظفين ← المعاينة والاعتماد.",B("ghost","cpu","الأجهزة المربوطة",'data-go="hrDevices"'),["hrAttendance","الحضور"])}
  ${timeTabs("hrPunchImport")}
  <div class="cvform h15">
  <div class="card cvopts">
@@ -13183,7 +13183,7 @@ Object.assign(T,{setActivity:{ar:"سجل النشاط",en:"Activity log"}});
 Object.keys(S).forEach(k=>{screens[k]=S[k]});
 })();
 /* v1.75 — التجارة: ids الشاشات في كل الصفحات (عشان التنقل بينها)، والشاشات نفسها بتتسجل من assets/commerce/*.js اللي بتتحمّل قبل الباندل في صفحات cm*.html */
-window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["rcFollow","pos","finQuotes","finQuoteAdd","finQuoteShow","cmDash","cmItems","cmItemAdd","cmItemCard","cmImport","cmCats","cmUnits","cmPrices","cmPriceEdit","cmStock","cmDocs","cmDocShow","cmCount","cmCountRun","cmStores","cmSales","cmSaleAdd","cmSaleShow","cmPurchases","cmPurchaseAdd","cmReturns","cmReturnAdd","cmShifts","cmShiftShow","cmPosInvoices","cmPosInvoiceShow","cmRegisters","cmDevicePair","cmCashiers","cmPayMethods","cmPromos","cmSettle","cmZatca","cmZatcaWizard","cmReports","cmSettings"]);
+window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["rcFollow","hrDevices","pos","finQuotes","finQuoteAdd","finQuoteShow","cmDash","cmItems","cmItemAdd","cmItemCard","cmImport","cmCats","cmUnits","cmPrices","cmPriceEdit","cmStock","cmDocs","cmDocShow","cmCount","cmCountRun","cmStores","cmSales","cmSaleAdd","cmSaleShow","cmPurchases","cmPurchaseAdd","cmReturns","cmReturnAdd","cmShifts","cmShiftShow","cmPosInvoices","cmPosInvoiceShow","cmRegisters","cmDevicePair","cmCashiers","cmPayMethods","cmPromos","cmSettle","cmZatca","cmZatcaWizard","cmReports","cmSettings"]);
 (window.CERP_EXT||[]).forEach(f=>{try{f()}catch(e){console.error("CERP_EXT",e)}});
 (function(){var P=window.CERP_PAGE;if(!P)return;var PAGES=window.CERP_PAGES||[];
 if(P==="login"){renderLogin();return}

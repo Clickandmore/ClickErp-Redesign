@@ -684,6 +684,11 @@
       "title": "رفع ملفات البصمة"
     },
     {
+      "id": "hrDevices",
+      "file": "hrDevices.html",
+      "title": "أجهزة البصمة"
+    },
+    {
       "id": "hrWorkerShow",
       "file": "hrWorkerShow.html",
       "title": "رحلة العاملة"
