@@ -1,0 +1,96 @@
+# API برنامج الديسكتوب: الشغل الباقي للباك اند
+
+المواصفات الكاملة في `DESKTOP-BACKEND.md` اللي في نفس المجلد.
+الملف ده بيقول إيه اللي اتعمل في كود ClickERP، وإيه الباقي، وإزاي كل مسار جديد يتكتب.
+كل المسارات تحت `/api/desktop/v1` في `routes/desktop.php`. آخر حالة: main على `00ec28e3` (2 ديسمبر 2026).
+
+## 1. إزاي تكتب مسار جديد
+كل مسار لازم يعدّي الخمس خطوات دول بالترتيب. لو خطوة منهم ناقصة، المسار مايتدمجش.
+
+1. **الجهاز والموظف:** المسار جوّه `desktop.auth`. الكتابة جوّه `desktop.idempotency`.
+2. **الموديول:** `DesktopModules::resolve()`، أو `DesktopRoutes::moduleOpen()` لو المسار مش تبع موديول.
+3. **صلاحية نفس شاشة الموقع:** `DesktopRoutes::allows($admin, 'اسم مسار الموقع')`. ماتعملش صلاحية جديدة للبرنامج.
+4. **النطاق:** المهام بـ `VisibleTasksScope` و`TaskCenterAccess::allows($task, $action)`. لو السجل برّه النطاق، الرد 404 مش 403.
+5. **التنفيذ بنفس service الموقع:** لو المنطق جوّه controller الموقع، انقله لـ service الأول (B5)، وخلّي الاتنين يستخدموه. ماتنسخش المنطق.
+
+وكمان:
+- الأخطاء من `DesktopError::abort()` بس، وشكلها `{error, message, errors}`.
+- أي خطوة بتعدّل سجل بتاخد `version`. لو النسخة قديمة، الرد 409 `stale` ومعاه السجل الجديد.
+- كل تنفيذ بيتسجل بـ `activity('desktop')` ومعاه `via = desktop` و`device_id`، من غير نص رسائل.
+- الاختبار في `tests/Feature/Desktop/` فوق `DesktopTestCase`. الحد الأدنى: الصلاحية، والنطاق (404)، وإن `Idempotency-Key` مكرر بيتنفذ مرة واحدة.
+- النص العربي في الـ query لازم يتبعت encoded (`urlencode`) في الاختبارات.
+
+## 2. الموجود
+| المسار | الحالة |
+|---|---|
+| `pair` · `device` · `bootstrap` · `prefs` · `web-link` · `screenshots` | على main |
+| `modules/{m}/items` (قائمة، تفاصيل، خطوات، متابعة، إنشاء)، مزوّد `tasks` | على main |
+| `timer` · `timer/general` · `timer/start` · `stop` · `confirm` · `heartbeat` · `resume` | على main |
+| `break/start` · `break/end` · `attendance/check-in` · `attendance/reopen` | على main |
+| `day` · `week` · `day/gaps` · `day/report` · `day/close` (والانصراف جوّه `day/close`) | على main |
+| `today` · `search` · `changes` | على main |
+
+**الخمول:** متغطي من غير مسار جديد. `timer/heartbeat` بياخد `idle_since` وبيوقف المؤقت (`reportIdle`)، و`timer/resume` بياخد `add_away` (`resumeAfterAway`). مسار `timer/idle` اللي في المواصفات اتلغى.
+
+## 3. الباقي لنسخة 0.2 (كارت لكل واحد)
+
+### K1. الاختبار (QA)
+| المسار | service | صلاحية الموقع |
+|---|---|---|
+| GET `qa/queue` | `QaService::queue($me)` و`upcoming($me)` | `v2.task-center.qa` |
+| GET `qa/tasks/{id}` | `QaService::stage` و`readiness` و`checklistResults` | `v2.task-center.qa` |
+| POST `qa/cases/{id}/result` | `QaService::record` | `v2.task-center.tasks.qa.run` |
+| POST `qa/tasks/{id}/brief` · `cases` | `saveBrief` · `addCase` | `tasks.qa.brief` · `tasks.qa.cases.store` |
+| POST `qa/tasks/{id}/handover` · `receive` · `finish` | `handover` · `receive` · `finish` | `tasks.qa.handover` · `receive` · `finish` |
+| POST `qa/cases/{id}/bug` | `spawnBug` | `tasks.qa.run` |
+
+- `result` واحدة من `pass / fail / block / clear`. لو `fail` أو `block`، يبقى `actual` مطلوب.
+- الملفات بتترفع multipart، بنفس حد الحجم بتاع الموقع.
+- لو الحالة مربوطة ببند في قايمة الاختبار: `recordChecklist` و`clearChecklist`.
+- **اختبار القبول:** النتيجة من البرنامج بتعمل نفس `TcTestRun` والتعليق والإشعار اللي بيعملهم الموقع.
+
+### K2. الوارد
+| المسار | service | صلاحية الموقع |
+|---|---|---|
+| GET `inbox` | قائمة `TcInboxItem`، ومعاها `IntakeService::similarTask` لكل عنصر | `v2.task-center.inbox` |
+| POST `inbox/{id}/convert` · `merge` · `dismiss` | `convert` · `merge` · `dismiss` | `inbox.convert` · `inbox.merge` · `inbox.dismiss` |
+
+### K3. التسليمات
+| المسار | service | صلاحية الموقع |
+|---|---|---|
+| GET `handoffs?box=in\|out` | `TcHandoff` اللي ليّا أو منّي | `v2.task-center.handoff` |
+| POST `handoffs/{id}/accept` · `return` · `remind` | `IntakeService::accept` · `giveBack` · `remind` | `handoff.accept` · `handoff.return` · `handoff.remind` |
+
+إنشاء تسليم موجود خلاص كخطوة `handoff` في `modules/tasks/items/{id}/actions`.
+`today.needs_you` بيرجّع `reason.handoff_id`، فالبرنامج يقدر يستلم من «اليوم» على طول.
+
+### K4. تعديل المهمة وملفاتها
+| المسار | المصدر | صلاحية الموقع |
+|---|---|---|
+| PATCH `tasks/{id}` | منطق `BoardController::update` (يتنقل لـ service الأول) | `hr.task-center.tasks.update` |
+| POST `tasks/{id}/share` | `TaskBoardController::share` | `v2.task-center.tasks.share` |
+| GET/POST `tasks/{id}/files` | نفس رفع المرفقات في الكارت | صلاحية الكارت |
+| GET `tasks/{id}/activity` | `tc_task_activities` | `hr.task-center.tasks.show` |
+
+### K5. التسليم للعميل
+- POST `tasks/{id}/deliver` بياخد `{delivery_id, follow_up_date}` ويستخدم `delivery_id` و`notifierDelivery`، زي `BoardController` سطر 191.
+- POST `tasks/{id}/client-result` بياخد `{result: accepted | returned, note}`. لو `returned`، المهمة بتتنقل بـ `changeStatus`.
+
+### K6. الوقت: الباقي
+- GET `timer/recent`: آخر 10 مهام اشتغلت عليها (`tc_time_entries`) وإجمالي اليوم. ده للتشغيل السريع.
+- POST `day/midnight` و`day/merge-previous`: مستنيين `WorkDay` يتفعّل (B4). لحد ما يتفعّل، الرد 404.
+
+### K7. أيامي (الموارد)
+- GET `hr/attendance?from=&to=` بـ `TeamService::attendanceDays([$me], $from, $to)`، وأقصى مدة 62 يوم.
+
+## 4. نسخة 0.3 (بعد K1 لـ K7)
+الشات بالتوكن، والإشعارات، والزملاء، وملفاتي، والبحث الموسّع، والفريق.
+المسارات والجداول في الأقسام 8 و10 من `DESKTOP-BACKEND.md`. الشات محتاج `feature/staff-chat` يتدمج الأول.
+
+## 5. ترتيب مقترح
+1. **K3 ثم K1:** بيعتمدوا على نفس الـ services، ومحتاجين نقل قليل للمنطق.
+2. **K6 وK7:** قراءة بس.
+3. **K2.**
+4. **K4 وK5:** محتاجين نقل منطق `BoardController` لـ service الأول.
+
+كل كارت يتعمل في فرع لوحده من main، ومعاه اختباراته، وينزل بـ PR.

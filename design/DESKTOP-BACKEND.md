@@ -3,6 +3,8 @@
 لفريق الباك اند. مكتوب من قراءة `clickerp/main` عند `ae725abd6` (2026-12-01)، من غير تشغيل. لو الكود اختلف، الكود هو المرجع.
 النموذج: `desktop/` · التصميم: `DESKTOP-APP.md` · الشات: `CLICKERP2_HANDOFF.md` على `feature/staff-chat`.
 
+> **حالة التنفيذ والشغل الباقي للباك اند:** `DESKTOP-API-WORK.md`.
+
 ## 1. الخلاصة
 **الفصل بين الموديولات موجود ومش هيتبني من جديد.** المطلوب طبقة API تستخدمه، و6 تعديلات في الكود القديم (القسم 4).
 البرنامج مايقررش صلاحيات: بيعرض اللي السيرفر رجّعه بس.
@@ -177,7 +179,7 @@ work_time_entries: id, admin_id, subject_type (contract|order|constraint|request
 | GET/POST | `handoffs` · `{id}/accept` · `return` · `remind` | `TcHandoff` | 0.2 |
 | PATCH/POST | `tasks/{id}` · `tasks/{id}/share` · `tasks/{id}/files` · `GET tasks/{id}/activity` | تعديل، ورابط العميل، وملفات، وسجل | 0.2 |
 | POST | `tasks/{id}/deliver` · `client-result` | مسؤول التسليم وموعد المتابعة، وقبول أو رجوع | 0.2 |
-| POST | `timer/idle` | `{since, choice: resume/break/work}` (`reportIdle` و`resumeAfterAway`). المدة من إعداد الشركة | 0.2 |
+| ~~POST~~ | ~~`timer/idle`~~ | اتلغى: متغطي بـ `timer/heartbeat` (`idle_since`) و`timer/resume` (`add_away`) | — |
 | GET | `timer/recent` | آخر الشغل، وإجمالي اليوم | 0.2 |
 | GET/PUT | `notifications` · `notifications/{id}` · `notification-prefs` · `dnd` | القراءة والتأجيل والإيقاف. `NotificationPrefs` تتوسع للشات والموارد | 0.3 |
 | GET | `people` · `people/{id}` · PUT `me/note` · `me/vip` | الشغل بـ `VisibleTasksScope`، والحضور للمدير المباشر بس، والجوال بإعداد شركة | 0.3 |
