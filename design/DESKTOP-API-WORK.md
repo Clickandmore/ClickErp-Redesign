@@ -90,11 +90,61 @@
 ### K7. أيامي (الموارد)
 - GET `hr/attendance?from=&to=` بـ `TeamService::attendanceDays([$me], $from, $to)`، وأقصى مدة 62 يوم.
 
-## 4. نسخة 0.3 (بعد K1 لـ K7)
-الشات بالتوكن، والإشعارات، والزملاء، وملفاتي، والبحث الموسّع، والفريق.
-المسارات والجداول في الأقسام 8 و10 من `DESKTOP-BACKEND.md`. الشات محتاج `feature/staff-chat` يتدمج الأول.
+## 4. الشات الداخلي (نسخة 0.3)
+الشات على الموقع موجود على main: حزمة `packages/chat` (موديول `staff_chat`)، ومساراته `v2.chat.*` في `routes/v2.php`، واختباره `tests/Feature/Chat/ChatFoundationTest.php`.
+الناقص إن البرنامج يكلّمه بتوكن الجهاز، وشوية إضافات.
 
-## 5. ترتيب مقترح
+### C1. الشات بتوكن الجهاز (أول حاجة)
+- مجموعة `chat/*` في `routes/desktop.php` بتنادي نفس controllers الحزمة (`ChatController` و`ChatMessageController`) من غير نسخ.
+- الفحص: موديول `staff_chat` مفتوح، و`DesktopRoutes::allows($admin, 'v2.chat.index')`، وصلاحية القناة من `ChatAccess` زي ما هي. القناة اللي الموظف مش عضو فيها ترجع 404.
+- `bootstrap.features.chat = true` لما ده يتحقق.
+- المسارات اللي البرنامج بيستخدمها دلوقتي (من `docs/API-REQUIRED.md` في Click-Desktop):
+
+| المسار | الرد |
+|---|---|
+| GET `chat/channels` | `{channels, people}` (`ChannelDirectory::sidebar`) |
+| GET `chat/channels/{id}/messages?before=&after=` | `{messages, has_more}` |
+| POST `chat/channels/{id}/messages` `{body, thread_root_id?}` | `{message}` |
+| GET `chat/messages/{id}/thread` | `{root, replies}` |
+| POST `chat/channels/{id}/read` `{message_id}` | |
+| POST `chat/messages/{id}/reactions` `{emoji}` | `{reactions}` |
+| POST `chat/direct` `{user_ids}` | `{channel}` |
+| POST `chat/uploads` · GET `chat/attachments/{id}` | المرفقات |
+
+- الإرسال والرفع جوّه `desktop.idempotency`، والحدود زي الموقع (إرسال 120 في الدقيقة).
+- **الاختبار:** موديول مقفول = 404، ومن غير صلاحية = 403، وقناة مش عضو فيها = 404، ونفس `Idempotency-Key` = رسالة واحدة.
+
+### C2. بحث في كل قنواتي
+GET `chat/search?q=` بيدوّر في القنوات اللي الموظف عضو فيها بس، ويرجّع `{messages}` بنفس شكل `ChatPresenter`. الموجود دلوقتي بحث جوّه قناة واحدة (`channels.search`).
+
+### C3. التحديث اللحظي (B6)
+- POST `realtime/auth` بيوقّع القناة بنفس `RealtimeHub::authorize`، بس برّه `v2.task-center.*` عشان مايتقفلش مع مركز المهام.
+- الـ scope للشات والحضور بس.
+- لحد ما يخلص، البرنامج بيسأل كل 10 ثواني.
+
+### C4. تعديل وحذف رسالتي
+- PATCH و DELETE `chat/messages/{id}`: صاحب الرسالة بس، وجوّه مهلة من إعدادات الشات.
+- يتعمل في `ChatMessenger`، والموقع والبرنامج الاتنين يستخدموه.
+
+### C5. حالة الزملاء
+GET `chat/presence?ids=` بيرجّع متصل أو غير متصل للكل. تفاصيل الحضور والبريك والمؤقت تظهر بس للي معاه صلاحية عرض الحضور.
+
+### C6. محفوظ ومميّزة وإرسال بعدين
+- الجداول: `chat_saved`، و`chat_channel_members.starred_at`، و`chat_scheduled` ومعاه أمر بيشتغل كل دقيقة.
+- المسارات: `chat/saved` و`chat/channels/{id}/star` و`chat/scheduled`.
+
+### C7. رسائل النظام بأزرار، والتحويل لمهمة (بعد مزوّدات الموديولات)
+- POST `chat/messages/{id}/actions/{action}` بيعدّي على `DesktopModule::act`، والصلاحية بتتفحص وقت الضغط. أول واحد ينفّذ بيقفل الأزرار عند الكل.
+- POST `chat/messages/{id}/to-item` بيعمل مهمة أو متابعة، وبيحفظ رابط الرسالة.
+
+**ثابت في كل الكروت:** المدير مايقراش المباشر. نص الرسائل مايدخلش سجل النشاط. المكالمات و«يكتب الآن» مش في النسخة دي.
+
+**الترتيب:** C1، بعدها C2 وC3، بعدها C4 وC5، بعدها C6، وفي الآخر C7.
+
+## 5. باقي 0.3
+الإشعارات، والزملاء، وملفاتي، والبحث الموسّع، والفريق: الأقسام 8 و10 من `DESKTOP-BACKEND.md`.
+
+## 6. ترتيب مقترح
 1. **K3 ثم K1:** بيعتمدوا على نفس الـ services، ومحتاجين نقل قليل للمنطق.
 2. **K6 وK7:** قراءة بس.
 3. **K2.**
