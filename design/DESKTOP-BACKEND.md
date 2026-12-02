@@ -133,7 +133,7 @@ work_time_entries: id, admin_id, subject_type (contract|order|constraint|request
 | الطريقة | المسار | الوظيفة | نسخة |
 |---|---|---|---|
 | GET | `day?date=` · `week?from=` | الفترات والفاضي والإجماليات | 0.2 |
-| POST | `timer/start` | `{module, id}` أو `{general}` | 0.2 مهام · 0.4 الباقي |
+| POST | `timer/start` | `{module, id}` أو `{general}`، ومعاها `check_in: {mode, lat, lng, accuracy, reason}` أو `without_check_in`. الحضور أول: التفاصيل في `DESKTOP-API-WORK.md` | 0.2 مهام · 0.4 الباقي |
 | POST | `timer/stop` · `timer/confirm` · `timer/heartbeat` | زي الموجود | 0.2 |
 | POST | `attendance/check-in` · `check-out` · `reopen` | نفس `GeoAttendanceService` | 0.2 |
 | POST | `break/start` · `break/end` | | 0.2 |

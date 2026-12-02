@@ -2,7 +2,7 @@
 
 المواصفات الكاملة في `DESKTOP-BACKEND.md` اللي في نفس المجلد.
 الملف ده بيقول إيه اللي اتعمل في كود ClickERP، وإيه الباقي، وإزاي كل مسار جديد يتكتب.
-كل المسارات تحت `/api/desktop/v1` في `routes/desktop.php`. آخر حالة: main على `00ec28e3` (2 ديسمبر 2026).
+كل المسارات تحت `/api/desktop/v1` في `routes/desktop.php`. آخر حالة: main على `8e99b0f9` (2 ديسمبر 2026).
 
 ## 1. إزاي تكتب مسار جديد
 كل مسار لازم يعدّي الخمس خطوات دول بالترتيب. لو خطوة منهم ناقصة، المسار مايتدمجش.
@@ -29,6 +29,13 @@
 | `break/start` · `break/end` · `attendance/check-in` · `attendance/reopen` | على main |
 | `day` · `week` · `day/gaps` · `day/report` · `day/close` (والانصراف جوّه `day/close`) | على main |
 | `today` · `search` · `changes` | على main |
+
+**الحضور أول قبل المؤقت** (اتقرر 2 ديسمبر 2026):
+- لو الموظف مش حاضر وطلب `timer/start`، الرد 409 `check_in_required`، ومعاه `check_in: {message, modes, can_skip, reopen}`.
+- البرنامج يعرض سطر واحد «سجّل حضورك وشغّل» بطرق `modes`، ويبعت نفس الطلب تاني ومعاه `check_in: {mode, lat, lng, accuracy, reason}`. الحضور والمؤقت بيتسجلوا مع بعض، ولو واحد فشل، الاتنين بيترجعوا.
+- `can_skip = true` معناها إن إعداد الشركة «المؤقت مايشتغلش قبل الحضور» مقفول. ساعتها البرنامج يقدر يعرض «شغّل من غير حضور» ويبعت `without_check_in: true`. ولما الإعداد يتفتح، `bootstrap.features.timer_requires_check_in` بيبقى `true` والخيار ده بيختفي.
+- `reopen = true` معناها إن الموظف منصرف، والحضور بيفتح نفس يومه تاني. ولو `modes` فاضية، يبقى يومه اتقفل ومينفعش يتفتح.
+- الموظف اللي مش مربوط بملف موارد بشرية، أو الحضور مقفول عنده، مابيتسألش.
 
 **الخمول:** متغطي من غير مسار جديد. `timer/heartbeat` بياخد `idle_since` وبيوقف المؤقت (`reportIdle`)، و`timer/resume` بياخد `add_away` (`resumeAfterAway`). مسار `timer/idle` اللي في المواصفات اتلغى.
 
