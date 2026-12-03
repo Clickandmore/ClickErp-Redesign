@@ -175,7 +175,13 @@ const MOD=()=>{const o=S.mod;if(!o)return"";const dlg=(t,b,f,w)=>`<div class="ov
  if(o.k==="cadd"){const c=chan(o.c);return dlg("إضافة أعضاء",Object.keys(P).filter(k=>k!=="click"&&!members(c).includes(k)).map(k=>`<div class="sc-mi">${av(k,"sm")}<span><b>${esc(nm(k))}</b><small>${esc(P[k][1])}</small></span>${btn("ghost","","إضافة","caddgo|"+o.c+"|"+k)}</div>`).join("")||empty("users","الكل أعضاء"),"","sm")}
  if(o.k==="leave")return dlg("مغادرة القناة؟",`<p>لن تصلك رسائلها، ويمكنك الانضمام مرة أخرى إن كانت عامة.</p>`,btn("danger","log-out","مغادرة","leavego|"+o.c)+btn("ghost","","إلغاء","mx"),"sm");
  if(o.k==="prof"){const k=o.w,p=pst(k);return dlg(esc(nm(k)),`<div class="sc-prof">${av(k,"xl")}<b>${esc(nm(k))}</b><small>${esc(P[k][1])}</small>${k==="click"?"":`<span class="sc-st ${p[0]}"><i></i>${esc(p[1])}${p[2]?" · "+esc(p[2]):""}</span>`}</div>`,k===ME||k==="click"?"":btn("primary","message-circle","مراسلة","dmto|"+k)+btn("ghost","user-round","الملف","noop",'data-go="hrEmployeeShow"'),"sm")}
- if(o.k==="settings")return dlg("إعدادات الدردشة",`<div class="sc-fl"><label class="sc-sw"><input type="checkbox" checked><span><b>يمكن للموظفين إنشاء قنوات</b><small>عند الإيقاف، مديرو الدردشة فقط ينشئون القنوات.</small></span></label><label>مهلة تعديل الرسالة وحذفها ${NEW}<select class="sc-sel"><option>15 دقيقة</option><option>5 دقائق</option><option>ساعة</option><option>بدون تعديل</option></select></label><label class="sc-sw"><input type="checkbox" checked><span><b>رسائل النظام في قنوات الموديولات ${NEW}</b><small>تنبيهات العقود والاعتمادات بأزرارها في قناة القسم.</small></span></label><label class="sc-sw"><input type="checkbox"><span><b>إظهار تفاصيل الحضور لكل الزملاء ${NEW}</b><small>عند الإيقاف يراها من يملك صلاحية عرض الحضور فقط.</small></span></label></div>`,btn("primary","check","حفظ","setok")+btn("ghost","","إلغاء","mx"),"sm");
+ if(o.k==="settings"){const R=(t,h,c,nw)=>`<div class="sx-rule sc-rule"><div><b>${t}${nw?NEW:""}</b>${h?`<small>${h}</small>`:""}</div>${c}</div>`,T=on=>`<button type="button" class="sw ${on?"on":""}" data-sc="swt" role="switch" aria-checked="${on?"true":"false"}"></button>`,SL=(L,v)=>`<select class="sc-sel sc-ss">${L.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`,H=t=>`<div class="sc-sub">${t}</div>`;
+  return dlg("إعدادات الدردشة",`${H("القنوات")}${R("الموظفون ينشئون قنوات","عند الإيقاف، مديرو الدردشة فقط.",T(1))}${R("الأرشفة","مدير القناة أو مدير الدردشة. الرسائل تبقى للقراءة.",T(1))}
+  ${H("قنوات الموديولات "+NEW)}<div class="sc-mt"><table><thead><tr><th>الموديول</th><th>قناة جاهزة</th><th>رسائل النظام</th><th>اعتماد من الرسالة</th></tr></thead><tbody>${[["الاستقدام",1,1,0],["التأجير",1,1,0],["المالية",1,1,1],["الموارد البشرية",1,0,0],["مركز المهام",1,1,0]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${T(r[1])}</td><td>${T(r[2])}</td><td>${T(r[3])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="sc-note">${X("key-round")}زر الاعتماد يظهر لمن يملك الصلاحية فقط، ويمر على نفس مسار الاعتماد في الشاشة.</p>
+  ${H("الرسائل")}${R("تعديل الرسالة وحذفها","لصاحب الرسالة فقط.",SL(["أول 15 دقيقة","أول ساعة","أي وقت","ممنوع"],"أول 15 دقيقة"),1)}${R("المذكرات الصوتية","",T(1))}${R("كتابة نص المذكرة","تحتاج خدمة تفريغ، ولها تكلفة.",T(0))}${R("أقصى حجم للملف","",`<span class="sx-num"><input class="num" value="25"><em>ميجا</em></span>`)}${R("الاحتفاظ بالرسائل","",SL(["دائماً","سنتان","سنة"],"دائماً"))}
+  ${H("حالة الزملاء "+NEW)}${R("تفاصيل الحضور للجميع","عند الإيقاف يراها من يملك صلاحية عرض الحضور، والباقي يرى «متصل / غير متصل».",T(0))}
+  <p class="sc-note">${X("lock")}الرسائل المباشرة لا يقرؤها إلا أصحابها، ومدير الدردشة لا يقرأ محادثات ليس طرفاً فيها.</p>`,btn("primary","check","حفظ","setok")+btn("ghost","","إلغاء","mx"),"wd")}
  return ""};
 
 /* ---------- الرسم ---------- */
@@ -232,7 +238,7 @@ const A={noop:()=>{},
  cadd:c=>{S.mod={k:"cadd",c}},caddgo:(c,k)=>{const x=chan(c);x.mb.push(k);x.m.push({i:MI++,sys:1,d:0,w:ME,b:"أضافت "+fn(ME)+": "+nm(k)});say("أُضيف "+nm(k))},
  leave:c=>{S.mod={k:"leave",c}},leavego:id=>{const k=CH.findIndex(c=>c.id===id);CH.splice(k,1);S.mod=null;S.info=0;S.cur="general";say("غادرت القناة")},
  prof:k=>{S.mod={k:"prof",w:k}},settings:()=>{S.mod={k:"settings"}},setok:()=>{S.mod=null;say("حُفظت إعدادات الدردشة")},
- readall:()=>{CH.forEach(c=>{c.u=0});say("عُلّم الكل مقروءاً")},
+ swt:()=>"no", readall:()=>{CH.forEach(c=>{c.u=0});say("عُلّم الكل مقروءاً")},
  full:id=>{location.href="staffChat.html?c="+id;return"no"},dock:()=>{S.dockOpen=0;S.thr=null},
  side:()=>{S.ls=S.ls?0:1}};
 
@@ -249,7 +255,7 @@ document.addEventListener("click",e=>{
  if(!inSc(e))return;
  const sm=e.target.closest("[data-scm]");if(sm){const t=sm.closest("form").querySelector("textarea");pickSug(t,sm.dataset.scm);return}
  if(e.target.matches("[data-scov]")){S.mod=null;paint();return}
- const b=e.target.closest("[data-sc]");if(!b||b.disabled)return;if(b.closest("a[data-go]")||b.hasAttribute("data-go"))return;
+ const sw=e.target.closest(".sw[data-sc]");if(sw){sw.classList.toggle("on");sw.setAttribute("aria-checked",sw.classList.contains("on"));return}const b=e.target.closest("[data-sc]");if(!b||b.disabled)return;if(b.closest("a[data-go]")||b.hasAttribute("data-go"))return;
  e.preventDefault();const[k,...v]=b.dataset.sc.split("|");if(!A[k])return;if(A[k](...v)!=="no")paint()});
 document.addEventListener("submit",e=>{const f=e.target.closest&&e.target.closest("[data-scf]");if(!f)return;e.preventDefault();const[k,c,x]=f.dataset.scf.split("|"),ch=chan(c);
  if(k==="msg"){send(ch,x||"",f.querySelector("textarea").value,f.also&&f.also.checked);paint();focusKey(c+(x||""))}
@@ -273,7 +279,7 @@ const modFor=p=>{p=p||"";if(/^(rental|hb)/.test(p))return "ren";if(/^(fin|invoic
 
 window.SC={paint,unread,
  page:()=>shell(),
- boot:()=>{const c=chan(S.cur);if(c.u){c.nl=c.m.length-c.u;c.u=0}S._bottom=1;live();setTimeout(paint,0)},
+ boot:()=>{try{if(sessionStorage.getItem("sc-set")||location.hash==="#settings"){sessionStorage.removeItem("sc-set");S.mod={k:"settings"}}}catch(_){}const c=chan(S.cur);if(c.u){c.nl=c.m.length-c.u;c.u=0}S._bottom=1;live();setTimeout(paint,0)},
  dock:()=>{if(!document.getElementById("sc-dock")){const d=document.createElement("div");d.innerHTML=dockH();document.body.appendChild(d.firstChild)}live()}};
 /* صفحة staffChat: تتسجل في شاشات الباندل وتتحمّل قبله */
 (window.CERP_EXT=window.CERP_EXT||[]).push(()=>{if(window.CERP_PAGE!=="staffChat")return;

@@ -4456,6 +4456,7 @@ const HUB=[
   ["setUsers","shield-check","المستخدمون والصلاحيات","الموظفين، الأدوار، المحذوفين، سجل النشاط","a","2 حساب معلّق"],
   ["setPanel","monitor-cog","لوحة التحكم والأمان","رمز التحقق لدخول الموظفين، شعار اللوحة وخلفية الدخول، فيديو الشرح"],
   ["setDesktop","app-window","برنامج الديسكتوب","الموديولات لكل دور، والشات وقنواته، والوقت وقفل اليوم، والأجهزة المربوطة"],
+  ["staffChat","messages-square","الدردشة الداخلية","إنشاء القنوات وقنوات الموديولات، ومهلة التعديل، والملفات والاحتفاظ، وحالة الزملاء"],
   ["setAi","sparkles","المساعد الذكي","ربط Claude و ChatGPT بالنظام بصلاحيات كل موظف"]]],
  ["globe","موقع العميل وتطبيقه","بيأثر على العملاء: اللي بيشوفوه ويحجزوا منه",[
   ["setSite","globe","إعدادات الموقع","الظهور والصيانة، الهوية، التواصل، دخول العميل وطريقة الطلب، الدفع، SEO والتتبع"],
@@ -13190,6 +13191,7 @@ window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["rcFollow","hrDevices","staffC
 (()=>{const tr=document.querySelector("#app .top-right");if(!tr||tr.querySelector("[data-scbtn]"))return;
  const n=tr.querySelector("[data-notif]"),b=document.createElement("button");b.className="icon-btn sc-tbtn";b.dataset.scbtn="";b.title="الدردشة الداخلية";
  b.innerHTML='<i data-lucide="messages-square"></i><span class="sc-bd num">3</span>';if(n)tr.insertBefore(b,n);else tr.prepend(b);
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('.sx-area[data-go="staffChat"]'))try{sessionStorage.setItem("sc-set","1")}catch(_){}},true);
  if(window.CERP_PAGE==="staffChat")return;
  b.addEventListener("click",e=>{if(window.SC)return;e.preventDefault();e.stopImmediatePropagation();
   const l=document.createElement("link");l.rel="stylesheet";l.href="assets/chat/sc.css";document.head.appendChild(l);

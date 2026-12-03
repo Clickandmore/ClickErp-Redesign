@@ -180,3 +180,19 @@
 .sc-cmp textarea,.sc-edit textarea{min-height:0}.sc-cmp textarea{height:42px}
 .sc-cvh .sc-sel{height:34px}
 .sc-gs input,.sc-cs input{height:auto!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+
+/* إعدادات الدردشة: نفس صفوف إعدادات البرنامج (sx-rule) */
+.sc-dlg.wd{width:min(640px,100%)}
+.sc-dlg .modal-h{padding:16px 20px;border-bottom:1px solid var(--line);margin:0}
+.sc-dlg .sc-db{padding:4px 20px 14px}
+.sc-sub{font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 2px;display:flex;align-items:center;gap:4px}
+.sc-rule{padding:12px 0;border-top:1px solid var(--line)}.sc-sub+.sc-rule{border-top:0}
+.sc-rule b{display:flex;align-items:center;gap:2px}
+.sc-rule .sw{border:0;cursor:pointer;flex:none}
+.sc-rule .sc-ss{width:auto;min-width:150px}
+.sc-mt{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.sc-mt table{width:100%;border-collapse:collapse;font-size:13px}
+.sc-mt th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px;padding:8px 12px;text-align:start}
+.sc-mt td{padding:8px 12px;border-top:1px solid var(--line)}.sc-mt .sw{border:0;cursor:pointer}
+.sc-dlg{display:flex;flex-direction:column;max-height:calc(100vh - 48px)}.sc-dlg .modal-h,.sc-dlg .modal-f{flex:none}.sc-dlg .sc-db{flex:1;min-height:0;max-height:none}.sc-dlg .modal-f{padding:12px 20px 16px;border-top:1px solid var(--line);gap:8px}
+.sc-mt th:not(:first-child),.sc-mt td:not(:first-child){text-align:center}.sc-mt td .sw{margin:auto}
