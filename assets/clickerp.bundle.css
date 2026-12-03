@@ -8333,3 +8333,6 @@ td.sxe-dirty{box-shadow:inset 0 -2px 0 var(--green)}
  .side .nav a:hover>.badge{visibility:visible}
  .side-head{min-width:0}
 }
+
+/* v1.99 الدردشة في الشريط */
+.rail .rl-chat .rl-bd{position:absolute;top:4px;inset-inline-end:8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;font-style:normal;display:grid;place-items:center;border:2px solid var(--navy)}

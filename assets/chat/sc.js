@@ -8,7 +8,7 @@
 if(window.SC)return;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const X=(n,c="")=>`<i data-lucide="${n}" class="${c}"></i>`;
-const NEW=`<span class="tag a sc-new">جديد</span>`;
+const NEW=`<i class="sc-nw" title="جديد: مش موجود في الدردشة الحالية على الموقع (/v2/chat)"></i>`;
 const ic=(i,t,a,c="")=>`<button type="button" class="sc-ic ${c}" data-sc="${a}" title="${t}" aria-label="${t}">${X(i)}</button>`;
 const btn=(k,i,t,a,x="")=>`<button type="button" class="btn btn-${k} sc-b" data-sc="${a}" ${x}>${i?X(i):""}${t}</button>`;
 const pad=n=>String(n).padStart(2,"0"),clock=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
@@ -75,7 +75,7 @@ const canPost=c=>!c.ro; /* قناة الإعلانات للإدارة؛ البا
 
 /* ---------- الرسائل ---------- */
 const actMsg=(c,x)=>{const a=x.act;return `<div class="sc-m act" data-m="${x.i}">${av("click")}<div class="b"><b class="sc-who">كليك <small class="num">${x.t}</small></b><div class="sc-act ${a.done||""}">${chip(a.i)}<p><b>${esc(a.t)}</b><small>${esc(a.s)}</small></p>
- ${a.done?`<em>${X(a.done==="ok"?"check-circle-2":"undo-2")}${esc(a.by)}</em>`:a.np?`<em class="np">${X("lock")}${esc(a.np)}</em>`:`<div class="row">${a.b.map((b,k)=>btn(k?"ghost":"primary","",b[1],`cact|${c.id}|${x.i}|${b[0]}`)).join("")}<small class="hint">أول من ينفّذ يقفل الأزرار عند الجميع ${NEW}</small></div>`}</div></div></div>`};
+ ${a.done?`<em>${X(a.done==="ok"?"check-circle-2":"undo-2")}${esc(a.by)}</em>`:a.np?`<em class="np">${X("lock")}${esc(a.np)}</em>`:`<div class="row">${a.b.map((b,k)=>btn(k?"ghost":"primary","",b[1],`cact|${c.id}|${x.i}|${b[0]}`)).join("")}</div>`}</div></div></div>`};
 const msgH=(c,x,o={})=>{if(x.sys)return `<div class="sc-sys">${esc(x.b)}</div>`;if(x.act)return actMsg(c,x);
  const g=o.g,mine=x.w===ME;
  return `<div class="sc-m ${g?"g":""} ${x.me?"men":""} ${S.jump===x.i?"jump":""}" data-m="${x.i}">${g?`<time class="num gt">${x.t}</time>`:av(x.w)}<div class="b">${g?"":`<b class="sc-who"><button type="button" data-sc="prof|${x.w}">${esc(nm(x.w))}</button> <small class="num">${x.d?"أمس ":""}${x.t}</small></b>`}
@@ -109,7 +109,7 @@ const lastT=c=>{const x=c.m[c.m.length-1];return x?mnt(x.t)-x.d*1440:-9999};
 const side=()=>{const men=CH.reduce((n,c)=>n+(c.u?c.m.filter(x=>x.me).length:0),0),dr=Object.keys(S.dr).filter(k=>(S.dr[k].b||"").trim()).length+S.sch.length,th=CH.reduce((n,c)=>n+c.m.filter(x=>(x.th||[]).length).length,0),
  qk=(v,i,t,n,r,nw)=>`<button type="button" class="sc-cr q ${S.view===v&&!S.q?"on":""}" data-sc="view|${v}">${X(i)}<span>${t}${nw?" "+NEW:""}</span>${n?`<em class="num ${r?"":"n"}">${n}</em>`:""}</button>`;
  return `<aside class="sc-side"><div class="sc-sh"><b>الدردشة</b>${ic("settings-2","إعدادات الدردشة","settings")}${ic("square-pen","رسالة جديدة","newmsg")}</div>
- <label class="sc-gs">${X("search")}<input data-scq placeholder="ابحث في كل الرسائل" value="${esc(S.q)}" aria-label="ابحث في كل الرسائل"><span class="tag a sc-new" title="C2">جديد</span></label>
+ <label class="sc-gs">${X("search")}<input data-scq placeholder="ابحث في كل الرسائل" value="${esc(S.q)}" aria-label="ابحث في كل الرسائل"></label>
  <div class="sc-scroll">${qk("th","messages-square","المواضيع",th)}${qk("men","at-sign","الإشارات",men,1)}${qk("un","mail","غير مقروء",CH.filter(c=>c.u&&c.nt!=="none").length,0,1)}${qk("sv","bookmark","المحفوظ",S.sv.length,0,1)}${qk("dr","pencil","المسودات والمجدولة",dr,0,1)}${qk("dir","users","الزملاء",0,0,1)}
  ${sec("star","المميّزة",CH.filter(c=>c.star),"",NEW)}
  ${Object.keys(W).map(s=>sec(s,W[s][0],CH.filter(c=>c.s===s&&!c.star),ic("plus","قناة جديدة في "+W[s][0],"newch|"+s),s==="rec"?`<small class="sc-why" title="القنوات مجمّعة حسب الموديول (chat_channels.module)">${NEW}</small>`:"")).join("")}
@@ -145,7 +145,7 @@ const conv=(c,dock)=>{const w=modOf(c),tabs=[["msg","الرسائل",0],["file",
   ${c.k==="dm"?"":`<button type="button" class="sc-mbs" data-sc="info" title="الأعضاء">${members(c).slice(0,3).map(k=>av(k,"xs")).join("")}<span class="num">${members(c).length}</span></button>`}
   <label class="sc-cs">${X("search")}<input data-sccq placeholder="ابحث في هذه القناة" value="${esc(S.cq)}" aria-label="ابحث في هذه القناة"></label>${ic("panel-left","التفاصيل","info",S.info?"on":"")}`}
   ${dock?ic("maximize-2","افتح في الدردشة","full|"+c.id)+ic("x","إغلاق","dock"):""}</div>
- ${dock?"":`<div class="sc-tabs">${tabs.map(t=>`<button type="button" class="${S.tab===t[0]?"on":""}" data-sc="tab|${t[0]}">${t[1]}${t[2]?` <span class="num">${t[2]}</span>`:""}${t[0]==="rec"?" "+NEW:""}</button>`).join("")}</div>`}
+ ${dock?"":`<div class="sc-tabs">${tabs.map(t=>`<button type="button" class="${S.tab===t[0]?"on":""}" data-sc="tab|${t[0]}">${t[1]}${t[2]?` <span class="num">${t[2]}</span>`:""}</button>`).join("")}</div>`}
  ${S.tab==="msg"||dock?`<div class="sc-msgs" data-msgs>${list(c)}</div>${composer(c)}`:`<div class="sc-hits">${S.tab==="file"?files(c).map(x=>`<div class="sc-hg f">${hit(c,x)}<button type="button" class="sc-file sm" data-sc="noop">${X("download")}</button></div>`).join("")||empty("paperclip","لا توجد ملفات بعد","تظهر هنا الصور والملفات والمذكرات الصوتية المرسلة في القناة")
   :S.tab==="pin"?pins(c).map(x=>`<div class="sc-hg f">${hit(c,x)}${ic("pin-off","إلغاء التثبيت","pin|"+c.id+"|"+x.i)}</div>`).join("")||empty("pin","لا توجد رسائل مثبّتة","ثبّت القرارات والروابط من «المزيد» على الرسالة")
   :`<p class="sc-note">${X("info")}السجلات المذكورة في القناة بحالتها الآن، بصلاحيتك. السجل الذي لا تملك صلاحيته يظهر برقمه فقط.</p>`+recs(c).map(id=>`<div class="sc-rrow">${chip(id)}</div>`).join("")||empty(W[w][1],"لا توجد سجلات في هذه القناة")}</div>`}</section>`};
@@ -196,7 +196,7 @@ function paint(){const fo=document.activeElement,fk=fo&&(fo.dataset||{}).key,fq=
  updBadge();if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}});
  const back=fk?document.querySelector(`textarea[data-key="${fk}"]`):fq?document.querySelector(fq):null;if(back){back.focus();const q=S._end?back.value.length:sel;S._end=0;try{back.setSelectionRange(q,q)}catch(_){}}
  if(S.jump!=null){const e=document.querySelector(`[data-m="${S.jump}"]`);if(e)e.scrollIntoView({block:"center"});setTimeout(()=>{S.jump=null},1600)}}
-const updBadge=()=>{const b=document.querySelector("[data-scbtn] .sc-bd"),n=unread();if(b){b.textContent=n;b.hidden=!n}};
+const updBadge=()=>{const n=unread(),b=document.querySelector("[data-scbtn] .sc-bd");if(b){b.textContent=n;b.hidden=!n}const r=document.querySelector(".rail .rl-chat");if(r){let e=r.querySelector(".rl-bd");if(!n){if(e)e.remove()}else{if(!e){e=document.createElement("em");e.className="rl-bd num";r.appendChild(e)}e.textContent=n}}};
 
 /* ---------- الإرسال ---------- */
 const send=(c,k,b,also)=>{const key=c.id+k,d=S.dr[key]||{};if(!(b||"").trim()&&!d.f&&!d.rec)return;
@@ -283,5 +283,5 @@ window.SC={paint,unread,
  dock:()=>{if(!document.getElementById("sc-dock")){const d=document.createElement("div");d.innerHTML=dockH();document.body.appendChild(d.firstChild)}live()}};
 /* صفحة staffChat: تتسجل في شاشات الباندل وتتحمّل قبله */
 (window.CERP_EXT=window.CERP_EXT||[]).push(()=>{if(window.CERP_PAGE!=="staffChat")return;
- screens.staffChat=()=>window.SC.page();Object.assign(T,{staffChat:{ar:"الدردشة الداخلية",en:"Team chat"}});setTimeout(window.SC.boot,0)});
+ screens.staffChat=()=>window.SC.page();const ap=document.getElementById("app");if(ap&&innerWidth>900)ap.classList.add("collapsed");Object.assign(T,{staffChat:{ar:"الدردشة الداخلية",en:"Team chat"}});setTimeout(window.SC.boot,0)});
 })();

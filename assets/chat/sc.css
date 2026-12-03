@@ -196,3 +196,12 @@
 .sc-mt td{padding:8px 12px;border-top:1px solid var(--line)}.sc-mt .sw{border:0;cursor:pointer}
 .sc-dlg{display:flex;flex-direction:column;max-height:calc(100vh - 48px)}.sc-dlg .modal-h,.sc-dlg .modal-f{flex:none}.sc-dlg .sc-db{flex:1;min-height:0;max-height:none}.sc-dlg .modal-f{padding:12px 20px 16px;border-top:1px solid var(--line);gap:8px}
 .sc-mt th:not(:first-child),.sc-mt td:not(:first-child){text-align:center}.sc-mt td .sw{margin:auto}
+
+/* v1.99: أهدى، زي البرنامج */
+.sc-nw{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-inline-start:6px;vertical-align:middle;flex:none}
+.sc-m.men{background:#fffaf0;box-shadow:none}
+.sc-act{border-inline-start-width:1px;border-color:var(--line);max-width:520px}
+.sc-act.ok{border-color:color-mix(in srgb,var(--green) 40%,var(--line))}.sc-act.no{border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.sc{grid-template-columns:300px minmax(0,1fr) auto}
+.sc-cr{height:34px;font-size:14px}.sc-cr.q{height:32px}
+.sc-intro{padding:18px 20px 6px}.sc-intro b{font-size:16px}
