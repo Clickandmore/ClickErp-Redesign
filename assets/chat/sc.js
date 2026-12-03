@@ -188,7 +188,7 @@ const focusKey=key=>setTimeout(()=>{const t=document.querySelector(`textarea[dat
 function paint(){const fo=document.activeElement,fk=fo&&(fo.dataset||{}).key,fq=fo&&fo.hasAttribute&&(fo.hasAttribute("data-scq")?"[data-scq]":fo.hasAttribute("data-sccq")?"[data-sccq]":fo.hasAttribute("data-scpq")?"[data-scpq]":null),sel=fo&&fo.selectionStart;
  keepScroll(()=>{const r=document.getElementById("sc-root");if(r)r.outerHTML=shell();const d=document.getElementById("sc-dock");if(d)d.outerHTML=dockH();});
  updBadge();if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}});
- const back=fk?document.querySelector(`textarea[data-key="${fk}"]`):fq?document.querySelector(fq):null;if(back){back.focus();try{back.setSelectionRange(sel,sel)}catch(_){}}
+ const back=fk?document.querySelector(`textarea[data-key="${fk}"]`):fq?document.querySelector(fq):null;if(back){back.focus();const q=S._end?back.value.length:sel;S._end=0;try{back.setSelectionRange(q,q)}catch(_){}}
  if(S.jump!=null){const e=document.querySelector(`[data-m="${S.jump}"]`);if(e)e.scrollIntoView({block:"center"});setTimeout(()=>{S.jump=null},1600)}}
 const updBadge=()=>{const b=document.querySelector("[data-scbtn] .sc-bd"),n=unread();if(b){b.textContent=n;b.hidden=!n}};
 
@@ -240,7 +240,7 @@ const A={noop:()=>{},
 const sug=t=>{if(!t)return;const f=t.closest("form"),box=f&&f.querySelector("[data-sug]");if(!box)return;const v=t.value.slice(0,t.selectionStart),mm=v.match(/@([^\s@]*)$/);
  if(!mm){box.hidden=true;return}const L=Object.keys(P).filter(k=>k!=="click"&&k!==ME&&nm(k).includes(mm[1])).slice(0,6);if(!L.length){box.hidden=true;return}
  box.innerHTML=L.map((k,i)=>`<button type="button" class="${i?"":"on"}" data-scm="${k}">${av(k,"xs")}<b>${esc(nm(k))}</b><small>${esc(P[k][1])}</small></button>`).join("");box.hidden=false;if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}})};
-const pickSug=(t,k)=>{const key=t.dataset.key,v=t.value,p=t.selectionStart,b=v.slice(0,p).replace(/@([^\s@]*)$/,"@"+nm(k)+" ");(S.dr[key]=S.dr[key]||{}).b=b+v.slice(p);paint();focusKey(key)};
+const pickSug=(t,k)=>{const key=t.dataset.key,v=t.value,p=t.selectionStart,b=v.slice(0,p).replace(/@([^\s@]*)$/,"@"+nm(k)+" ");(S.dr[key]=S.dr[key]||{}).b=b+v.slice(p);S._end=1;paint();focusKey(key)};
 
 /* ---------- الأحداث ---------- */
 const inSc=e=>e.target.closest&&(e.target.closest("#sc-root")||e.target.closest("#sc-dock"));
