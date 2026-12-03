@@ -689,6 +689,11 @@
       "title": "أجهزة البصمة"
     },
     {
+      "id": "staffChat",
+      "file": "staffChat.html",
+      "title": "الدردشة الداخلية"
+    },
+    {
       "id": "hrWorkerShow",
       "file": "hrWorkerShow.html",
       "title": "رحلة العاملة"

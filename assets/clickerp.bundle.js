@@ -13183,8 +13183,18 @@ Object.assign(T,{setActivity:{ar:"سجل النشاط",en:"Activity log"}});
 Object.keys(S).forEach(k=>{screens[k]=S[k]});
 })();
 /* v1.75 — التجارة: ids الشاشات في كل الصفحات (عشان التنقل بينها)، والشاشات نفسها بتتسجل من assets/commerce/*.js اللي بتتحمّل قبل الباندل في صفحات cm*.html */
-window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["rcFollow","hrDevices","pos","finQuotes","finQuoteAdd","finQuoteShow","cmDash","cmItems","cmItemAdd","cmItemCard","cmImport","cmCats","cmUnits","cmPrices","cmPriceEdit","cmStock","cmDocs","cmDocShow","cmCount","cmCountRun","cmStores","cmSales","cmSaleAdd","cmSaleShow","cmPurchases","cmPurchaseAdd","cmReturns","cmReturnAdd","cmShifts","cmShiftShow","cmPosInvoices","cmPosInvoiceShow","cmRegisters","cmDevicePair","cmCashiers","cmPayMethods","cmPromos","cmSettle","cmZatca","cmZatcaWizard","cmReports","cmSettings"]);
+window.CERP_PAGES=(window.CERP_PAGES||[]).concat(["rcFollow","hrDevices","staffChat","pos","finQuotes","finQuoteAdd","finQuoteShow","cmDash","cmItems","cmItemAdd","cmItemCard","cmImport","cmCats","cmUnits","cmPrices","cmPriceEdit","cmStock","cmDocs","cmDocShow","cmCount","cmCountRun","cmStores","cmSales","cmSaleAdd","cmSaleShow","cmPurchases","cmPurchaseAdd","cmReturns","cmReturnAdd","cmShifts","cmShiftShow","cmPosInvoices","cmPosInvoiceShow","cmRegisters","cmDevicePair","cmCashiers","cmPayMethods","cmPromos","cmSettle","cmZatca","cmZatcaWizard","cmReports","cmSettings"]);
 (window.CERP_EXT||[]).forEach(f=>{try{f()}catch(e){console.error("CERP_EXT",e)}});
+/* v1.92 — الدردشة الداخلية على الموقع (staffChat · assets/chat): زر في الشريط العلوي بكل الصفحات.
+   في صفحة الدردشة يرجع للقنوات، وفي باقي الصفحات يفتح درجاً جانبياً على قناة موديول الشاشة (يُحمَّل عند أول ضغطة). */
+(()=>{const tr=document.querySelector("#app .top-right");if(!tr||tr.querySelector("[data-scbtn]"))return;
+ const n=tr.querySelector("[data-notif]"),b=document.createElement("button");b.className="icon-btn sc-tbtn";b.dataset.scbtn="";b.title="الدردشة الداخلية";
+ b.innerHTML='<i data-lucide="messages-square"></i><span class="sc-bd num">3</span>';if(n)tr.insertBefore(b,n);else tr.prepend(b);
+ if(window.CERP_PAGE==="staffChat")return;
+ b.addEventListener("click",e=>{if(window.SC)return;e.preventDefault();e.stopImmediatePropagation();
+  const l=document.createElement("link");l.rel="stylesheet";l.href="assets/chat/sc.css";document.head.appendChild(l);
+  const s=document.createElement("script");s.src="assets/chat/sc.js";s.onload=()=>{window.SC.dock();b.click()};document.body.appendChild(s)},true);
+ if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}})})();
 (function(){var P=window.CERP_PAGE;if(!P)return;var PAGES=window.CERP_PAGES||[];
 if(P==="login"){renderLogin();return}
 var lg=document.getElementById("login");if(lg)lg.classList.add("hidden");
