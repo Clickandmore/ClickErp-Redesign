@@ -20,7 +20,7 @@ const upCard=()=>{const s=UP.st,mac=s==="mac";
  const acts=s==="dl"?btn("ghost","","هيتثبت لما يخلص","soon|أول ما ينزل هتلاقي «حدّث دلوقتي»")
   :s==="ready"||s==="req"?`${btn("primary","refresh-cw","حدّث دلوقتي","upnow")}${s==="ready"?btn("ghost","","لما أقفل البرنامج","uplater"):""}`
   :`${btn("primary","download","نزّل النسخة","upmacdl")}${btn("ghost","","بعدين","uplater")}`;
- return `<div class="dk-upc ${s}"><div class="hd"><span class="i">${X(head[0])}</span><div><b><bdi dir="ltr">Click ${UP.nv}</bdi> <em>${head[1]}</em></b><small>${head[2]}</small></div></div>${s==="dl"?upBar():""}
+ return `<div class="dk-upc s-${s}"><div class="hd"><span class="i">${X(head[0])}</span><div><b><bdi dir="ltr">Click ${UP.nv}</bdi> <em>${head[1]}</em></b><small>${head[2]}</small></div></div>${s==="dl"?upBar():""}
  <h3>الجديد في النسخة دي</h3><ul>${UPNEW.map(n=>`<li>${X(n[0])}<span>${n[1]}</span></li>`).join("")}</ul>
  ${mac?`<ol class="st"><li>الملف بينزل من المتصفح <span class="num" dir="ltr">Click-${UP.nv}-mac-arm64.dmg</span></li><li>افتحه واسحب Click على فولدر Applications</li><li>اختار «استبدال». بياناتك والمؤقت زي ما هم</li></ol>`:""}
  <p class="nt">${X("shield-check")}<span>${mac?"المؤقت على السيرفر، فمابيقفش وانت بتحدّث.":"البرنامج هيقفل ويفتح تاني في ثواني، والمؤقت على السيرفر فمابيقفش."}</span></p>
@@ -36,7 +36,7 @@ const upLock=()=>UP.st==="inst"?`<div class="dk-ulk"><div><span class="dk-spin b
  :UP.st==="req"?`<div class="dk-ulk"><div class="box"><img src="../assets/desktop/mark-light.svg" alt=""><b>حدّث Click عشان تكمّل</b><small>نسختك <span class="num" dir="ltr">${UP.v}</span> مابقتش مسموحة في الشركة. التحديث جاهز ومش هياخد دقيقة.</small>${upCard()}</div></div>`:"";
 Object.assign(MODS,{upd:()=>["تحديث البرنامج",upCard()]});
 const upDl=(then)=>{clearInterval(UP.tm);UP.st="dl";UP.p=0;UP.tm=setInterval(()=>{UP.p=Math.min(100,UP.p+7+Math.round(Math.random()*9));if(UP.p>=100){clearInterval(UP.tm);then()}render()},420)};
-const upReady=()=>{UP.st="ready";UP.at="دلوقتي";say("هيتثبت لوحده لما تقفل البرنامج، أو حدّث دلوقتي.","تحديث Click "+UP.nv+" جاهز","pop|upd")};
+const upReady=()=>{UP.st="ready";UP.at="دلوقتي";if(STAGE==="bar")return;say("هيتثبت لوحده لما تقفل البرنامج، أو حدّث دلوقتي.","تحديث Click "+UP.nv+" جاهز","pop|upd")};
 Object.assign(A,{
  upgo:()=>{goV("set");SETT="up"},
  upchk:()=>{UP.st="chk";setTimeout(()=>{UP.st="none";UP.at="دلوقتي";say("انت على آخر نسخة، "+UP.v);render()},1100)},
@@ -47,5 +47,20 @@ EV.updl=()=>{UP.v="0.4.0";upDl(upReady)};
 EV.uprd=()=>{clearInterval(UP.tm);upReady()};
 EV.upmac=()=>{clearInterval(UP.tm);UP.st="mac";say("على الماك بتنزّلها من المتصفح.","نسخة جديدة من Click ("+UP.nv+")","pop|upd")};
 EV.upreq=()=>{clearInterval(UP.tm);MOD=null;UP.st="req";UP.p=100};
-/* للمراجعة: ?up=dl|ready|mac|req يفتح الموقف على طول، و&set=1 يفتح «تخصيص ← البرنامج» */
-setTimeout(()=>{const q=new URLSearchParams(location.search),u=q.get("up"),k={dl:"updl",ready:"uprd",mac:"upmac",req:"upreq"}[u];if(k)EV[k]();if(q.get("set"))A.upgo();if(k||q.get("set"))render()},0);
+/* للمراجعة: ?up=dl|ready|mac|req يفتح الموقف على طول، و&set=1 يفتح «تخصيص ← البرنامج»، و&bar=1 البار العائم */
+setTimeout(()=>{const q=new URLSearchParams(location.search),u=q.get("up"),k={dl:"updl",ready:"uprd",mac:"upmac",req:"upreq"}[u];const b=q.get("bar");if(b)STAGE="bar";if(k)EV[k]();if(b&&k&&u!=="dl")UP.bp=1;if(q.get("set"))A.upgo();if(k||b||q.get("set"))render()},0);
+/* البار العائم (v2.00): التحديث بيظهر فيه كمان، لأن الشباك ممكن يفضل مقفول طول اليوم */
+const upBarB=()=>{const s=UP.st;
+ if(s==="dl")return `<button class="dk-upbb dl" data-a="upbp" title="تحديث ${UP.nv} بينزل">${X("download")}<span class="num">${UP.p}%</span><i style="width:${UP.p}%"></i></button>`;
+ if(s==="ready"||s==="mac")return `<button class="dk-upbb go" data-a="upbp" title="نسخة ${UP.nv} جاهزة">${X("circle-arrow-up")}<span>تحديث</span></button>`;
+ if(s==="req")return `<button class="dk-upbb req" data-a="upbp">${X("circle-alert")}<span>تحديث لازم</span></button>`;
+ if(s==="inst")return `<span class="dk-upbb dl"><span class="dk-spin">${X("loader-circle")}</span><span>بيتحدّث</span></span>`;return ""};
+const upBp=()=>{const s=UP.st,mac=s==="mac";if(!upOn()&&s!=="inst")return "";
+ const body=s==="inst"?`<p class="dk-upbp-t"><span class="dk-spin">${X("loader-circle")}</span>بيتحدّث لـ <bdi dir="ltr">${UP.nv}</bdi>. البار هيرجع في ثواني، والمؤقت شغال.</p>`
+ :s==="dl"?`<p class="dk-upbp-t">بينزل في الخلفية، ${UP.p}% من ${UP.size}. كمّل شغلك.</p>${upBar()}`
+ :`<p class="dk-upbp-t">${s==="req"?"النسخة دي لازم عشان تكمّل.":mac?"على الماك بتنزّلها من المتصفح وتثبتها.":"جاهز. هيتثبت لوحده لما تقفل البرنامج."} المؤقت مش هيقف.</p><div class="ac">${mac?btn("primary","download","نزّل النسخة","upmacdl"):btn("primary","refresh-cw","حدّث دلوقتي","upnow")}${s==="req"?"":btn("ghost","",mac?"بعدين":"لما أقفل","uplater")}</div>`;
+ return `<div class="dk-bp dk-upbp"><div class="hd"><span class="i s-${s}">${X(s==="req"?"circle-alert":s==="dl"||s==="inst"?"download":"circle-arrow-up")}</span><b><bdi dir="ltr">Click ${UP.nv}</bdi></b><button class="lk" data-a="upnew">الجديد فيها</button>${s==="inst"?"":ic("x","اقفل","upbp")}</div>${body}</div>`};
+Object.assign(A,{upbp:()=>{UP.bp=UP.bp?0:1;BARPOP=0;BL=0},upnew:()=>{STAGE="app";UP.bp=0;MOD={k:"upd"}}});
+{const n=A.upnow,l=A.uplater,m=A.upmacdl;A.upnow=()=>{n();if(STAGE==="bar")UP.bp=1;setTimeout(()=>{UP.bp=0;render()},2700)};A.uplater=()=>{UP.bp=0;l()};A.upmacdl=()=>{UP.bp=0;m()}}
+/* لما التحديث يجهز والبرنامج متصغّر للبار، البار بيفتح الكارت مرة واحدة */
+{const r=upReady;EV.updl=()=>{UP.v="0.4.0";upDl(()=>{r();if(STAGE==="bar"&&!UP.seen){UP.seen=1;UP.bp=1}})}}
