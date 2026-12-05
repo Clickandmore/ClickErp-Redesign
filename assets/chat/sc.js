@@ -92,6 +92,7 @@ if(SWD){P.ahmed=["أحمد سمير","قائد الفريق"];PS.ahmed=["g","ح�
  const c={id:"d-ahmed",k:"dm",s:"dm",w:"ahmed",u:2,m:[m("click","09:00","",{swc:"am"}),m("ahmed","09:02","صباح الخير يا منى، برجاء إكمال مراجعة بداية اليوم.")]};
  const amDone=()=>!SWD.amLeft("mona").length;
  const sync=first=>{SWD.urgFor("mona").forEach(u=>{if(!c.m.some(x=>x.swu===u.id)){c.m.push(m("click",u.at,"",{swu:u.id}));if(!first){c.u=(c.u||0)+1;say("طلب تنفيذ فوري من "+SWD.nm(u.by)+": "+u.task)}}});
+  (SWD.db.qa||[]).filter(q=>(q.to==="mona"&&q.by==="ahmed")||(q.by==="mona"&&q.to==="ahmed")).forEach(q=>{if(!c.m.some(x=>x.swq===q.id)){c.m.push(m(q.by,q.at,"",{swq:q.id}));if(!first&&q.to==="mona"){c.u=(c.u||0)+1;say("استفسار من "+SWD.nm(q.by)+" عن "+q.task)}}});
   if(amDone()&&!c.m.some(x=>x.swc==="pm")){c.m.push(m("click",SWD.db.auto.pm,"",{swc:"pm"}));if(!first)c.u=(c.u||0)+1}};
  sync(1);CH.splice(CH.findIndex(x=>x.k==="dm"),0,c);
  SWD.onChange=()=>{sync();paint()}}
@@ -110,7 +111,7 @@ const members=c=>c.k==="dm"?[ME,c.w]:c.mb;
 const msgBy=(c,i)=>{for(const x of c.m){if(x.i===+i)return x;const t=(x.th||[]).find(y=>y.i===+i);if(t)return t}return null};
 const badge=c=>c.nt==="none"?0:c.k==="dm"||c.k==="group"?c.u:c.m.filter(x=>x.me).length&&c.u?c.m.filter(x=>x.me).length:0;
 const unread=()=>CH.reduce((n,c)=>n+badge(c),0);
-const prev=x=>x.del?"رسالة محذوفة":x.b||(x.swu?"طلب تنفيذ فوري":x.swc?(x.swc==="am"?"مراجعة بداية اليوم":"مراجعة نهاية اليوم"):x.act?x.act.t:x.f?x.f[0]:"");
+const prev=x=>x.del?"رسالة محذوفة":x.b||(x.swq?"استفسار عن مهمة":x.swu?"طلب تنفيذ فوري":x.swc?(x.swc==="am"?"مراجعة بداية اليوم":"مراجعة نهاية اليوم"):x.act?x.act.t:x.f?x.f[0]:"");
 const pst=k=>{const p=PS[k];if(!p)return["o","متصل",""];return CAN_ATT?p:[p[0]==="n"?"n":"o",p[0]==="n"?"غير متصل":"متصل",""]};
 const av=(k,s="")=>k==="click"?`<span class="sc-av ${s} sys">${X("zap")}</span>`:`<span class="sc-av ${s}" style="--h:${[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%360}">${esc(nm(k).slice(0,1))}${k===ME?"":`<i class="sc-dot ${pst(k)[0]}"></i>`}</span>`;
 const rich=s=>esc(s).replace(/@(\S+ \S+)/g,(q,n)=>Object.values(P).some(p=>p[0]===n)?`<mark class="${n===nm(ME)?"me":""}">@${n}</mark>`:q).replace(/\n/g,"<br>");
@@ -126,8 +127,8 @@ const canPost=c=>!c.ro; /* قناة الإعلانات للإدارة؛ البا
 /* ---------- الرسائل ---------- */
 const actMsg=(c,x)=>{const a=x.act;return `<div class="sc-m act" data-m="${x.i}">${av("click")}<div class="b"><b class="sc-who">كليك <small class="num">${x.t}</small></b><div class="sc-act ${a.done||""}">${chip(a.i)}<p><b>${esc(a.t)}</b><small>${esc(a.s)}</small></p>
  ${a.done?`<em>${X(a.done==="ok"?"check-circle-2":"undo-2")}${esc(a.by)}</em>`:a.np?`<em class="np">${X("lock")}${esc(a.np)}</em>`:`<div class="row">${a.b.map((b,k)=>btn(k?"ghost":"primary","",b[1],`cact|${c.id}|${x.i}|${b[0]}`)).join("")}</div>`}</div></div></div>`};
-const swMsg=(c,x)=>{const u=x.swu&&SWD.db.urg.find(y=>y.id===x.swu);return `<div class="sc-m act" data-m="${x.i}">${av(x.swu?u.by:"click")}<div class="b"><b class="sc-who">${x.swu?esc(nm(u.by)):"كليك"} <small class="num">${x.t}</small></b>${x.swu?SWD.urgCard(u):SWD.card("mona",x.swc)}</div></div>`};
-const msgH=(c,x,o={})=>{if(x.sys)return `<div class="sc-sys">${esc(x.b)}</div>`;if(SWD&&(x.swc||x.swu))return swMsg(c,x);if(x.act)return actMsg(c,x);
+const swMsg=(c,x)=>{if(x.swq){const q=SWD.db.qa.find(y=>y.id===x.swq);if(!q)return "";return `<div class="sc-m act" data-m="${x.i}">${av(q.by)}<div class="b"><b class="sc-who">${esc(nm(q.by))} <small class="num">${x.t}</small></b>${SWD.qaCard(q,"mona")}</div></div>`}const u=x.swu&&SWD.db.urg.find(y=>y.id===x.swu);return `<div class="sc-m act" data-m="${x.i}">${av(x.swu?u.by:"click")}<div class="b"><b class="sc-who">${x.swu?esc(nm(u.by)):"كليك"} <small class="num">${x.t}</small></b>${x.swu?SWD.urgCard(u):SWD.card("mona",x.swc)}</div></div>`};
+const msgH=(c,x,o={})=>{if(x.sys)return `<div class="sc-sys">${esc(x.b)}</div>`;if(SWD&&(x.swc||x.swu||x.swq))return swMsg(c,x);if(x.act)return actMsg(c,x);
  const g=o.g,mine=x.w===ME;
  return `<div class="sc-m ${g?"g":""} ${x.me?"men":""} ${S.jump===x.i?"jump":""}" data-m="${x.i}">${g?`<time class="num gt">${x.t}</time>`:av(x.w)}<div class="b">${g?"":`<b class="sc-who"><button type="button" data-sc="prof|${x.w}">${esc(nm(x.w))}</button> <small class="num">${x.d?"أمس ":""}${x.t}</small></b>`}
  ${x.pin?`<span class="pn">${X("pin")}مثبّتة</span>`:""}${x.fw?`<span class="pn">${X("forward")}محوّلة من ${esc(x.fw)}</span>`:""}

@@ -53,7 +53,7 @@ const vwSw=()=>`<div class="sw-vw" role="group" aria-label="طريقة العر�
 const inner=(o,t,p)=>o[0]==="date"?`<select data-sw-note aria-label="الموعد الجديد">${["غداً","الخميس 10 ديسمبر","الأحد 13 ديسمبر","نهاية الشهر"].map(v=>`<option>${v}</option>`).join("")}</select>`:o[0]==="move"?`<select data-sw-note aria-label="إلى مَن؟">${TEAM.filter(x=>x[0]!==p).map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join("")}</select>`:inp(o,o[0]==="done"?"مثال: تم تصحيح شرط الفلتر واختباره على بيانات العميل":o[0]==="block"?"مثال: بانتظار صلاحية الدخول من العميل":o[0]==="close"?"مثال: تم التأكد من الحل مع العميل":o[0]==="cancel"?"مثال: مكررة مع "+(t.dup||"مهمة أخرى")+" / ألغاها العميل":"اكتب البيان");
 /* كارت مختصر: المهمة وتنبيهاتها وأزرار القرار في مكانها، واللي اتراجع بيصغر لقراره وبيانه */
 const mc=(t,O,dec,txt,extra,fl,p)=>{const o=dec&&O.find(x=>x[0]===dec),os=cur===t.id&&sub&&O.find(x=>x[0]===sub),f=fl?flags(t):[];
- return `<div class="sw-mc ${o?"ok":""} ${cur===t.id&&sub?"on":""}"><div class="sw-mch"><span class="sw-ty ${t.ty}">${t.id}</span><span class="tag ${STC[t.st]}">${ST[t.st]}</span><span class="tag ${PR[t.pr][0]}">${PR[t.pr][1]}</span><small>≈ ${t.est} س</small><span class="sp"></span><button type="button" class="btn btn-ghost sm" data-sw="pv|${t.id}">${X("eye")}معاينة</button></div>
+ return `<div class="sw-mc ${o?"ok":""} ${cur===t.id&&sub?"on":""}"><div class="sw-mch"><span class="sw-ty ${t.ty}">${t.id}</span><span class="tag ${STC[t.st]}">${ST[t.st]}</span><span class="tag ${PR[t.pr][0]}">${PR[t.pr][1]}</span><small>≈ ${t.est} س</small><span class="sp"></span>${W.qaOf(t.id).some(q=>q.st==="wait")?`<span class="tag a">${X("message-circle-question")}استفسار مفتوح</span>`:""}<button type="button" class="btn btn-ghost sm" data-sw="qa|${t.id}" title="استفسار أو مشاركة">${X("message-circle-question")}</button><button type="button" class="btn btn-ghost sm" data-sw="pv|${t.id}">${X("eye")}معاينة</button></div>
  <b class="sw-mct">${esc(t.t)}</b><small class="sw-mcm">${X("building-2")}${esc(t.c)} · طلبها ${esc(nm(t.by))} · آخر حركة ${t.idle?"منذ "+days(t.idle):"اليوم"}</small>
  ${f.length?`<div class="sw-mcf">${f.map(x=>`<span>${X(x[1])}${esc(x[2])}</span>`).join("")}</div>`:""}${extra||""}
  ${o?`<div class="sw-mcd"><span class="sw-st ${o[3]}">${X(o[1])}${o[2]}</span>${txt?`<span class="tx">${esc(txt)}</span>`:""}<button type="button" class="btn btn-ghost sm" data-sw="edit|${t.id}">${X("pencil")}تعديل</button></div>`
@@ -65,6 +65,26 @@ const allTeam=p=>{const L=TASKS_OF(p).filter(t=>t.st!=="closed"||W.mgOf(t.id)),O
  const ex=t=>`<div class="sw-emp">${empEnt(p,t)}</div>`;
  return `<div class="sw-mcl">${pend.length?`<div class="sw-mcg">${can("team_manage")?"لم تُراجع":"المهام"} ${num(pend.length)}</div>`:`<div class="sw-okl">${X("check-check")}تمت مراجعة مهام ${esc(fn(p))} اليوم.</div>`}${pend.map(t=>mc(t,O,"","",ex(t),true,p)).join("")}
  ${ok.length?`<div class="sw-mcg">تمت مراجعتها ${num(ok.length)}</div>`:""}${ok.map(t=>{const g=W.mgOf(t.id);return mc(t,MG,g.k,g.k==="move"?"إلى "+nm(g.to):g.txt,ex(t),false,p)}).join("")}</div>`};
+
+/* ---------- معاينة المهمة: التفاصيل كاملة + استفسار ومشاركة ---------- */
+let qaK="ask";
+const pvDr=id=>{const t=BY[id],w=W.owner(t),D=W.det(t),Q=W.qaOf(id),H=db().log.filter(l=>l.id===id&&l.ph!=="ask"&&l.ph!=="share");
+ const who=[[w,"المسؤول"],[t.by,"طالب المهمة"],[t.rv,"المراجِع"],[W.MGR,"المدير المباشر"]].filter((x,i,a)=>x[0]&&x[0]!==me()&&a.findIndex(y=>y[0]===x[0])===i);
+ const row=(i,k,v)=>`<div><small>${X(i)}${k}</small><b>${v}</b></div>`;
+ const sec=(i,h,b,n)=>`<section class="sw-pvs"><h4>${X(i)}${h}${n!=null?` <span class="num">${n}</span>`:""}</h4>${b}</section>`;
+ const qaRow=q=>`<div class="sw-qa ${q.st}"><div class="sw-qah">${X(q.kind==="ask"?"message-circle-question":"share-2")}<b>${q.kind==="ask"?"استفسار":"مشاركة"}: ${esc(nm(q.by))} ← ${q.to==="team"?"قناة الفريق":esc(nm(q.to))}</b><small class="num">${esc(q.at)}</small>${q.kind==="ask"?`<span class="tag ${q.st==="ans"?"g":"a"}">${q.st==="ans"?"تم الرد":"بانتظار الرد"}</span>`:`<span class="tag n">أُرسلت</span>`}</div>${q.txt?`<p>${esc(q.txt)}</p>`:""}${q.st==="ans"?`<p class="ans">${X("corner-down-left")}${esc(q.ans)} <small class="num">${esc(q.ansAt)}</small></p>`:""}</div>`;
+ const form=`<div class="sw-qf"><div class="sw-vw">${[["ask","message-circle-question","استفسار"],["share","share-2","مشاركة"]].map(v=>`<button type="button" class="${qaK===v[0]?"on":""}" data-sw="qk|${v[0]}|${id}">${X(v[1])}${v[2]}</button>`).join("")}</div>
+  ${qaK==="ask"?`<label>إلى<select data-swm="qto">${who.map(x=>`<option value="${x[0]}">${esc(nm(x[0]))} · ${x[1]}</option>`).join("")}</select></label><label>السؤال<textarea data-swm="qtx" rows="3" placeholder="مثال: هل المطلوب يشمل الفروع ولا الفرع الرئيسي بس؟"></textarea></label><p class="sw-note">${X("info")}يوصل كارت في الدردشة المباشرة ويُرد عليه منها، والسؤال والرد يُسجّلان تعليقاً على المهمة.</p>`
+  :`<label>إلى<select data-swm="qto">${TEAM.filter(x=>x[0]!==me()).map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join("")}<option value="team">قناة الفريق</option></select></label><label>ملاحظة (اختياري)<textarea data-swm="qtx" rows="2" placeholder="مثال: للاطلاع، مشابهة لمشكلة عندك"></textarea></label>`}
+  <div class="sw-qfb"><button type="button" class="btn btn-primary" data-sw="qsend|${id}">${X("send")}${qaK==="ask"?"إرسال الاستفسار":"مشاركة"}</button>${qaK==="share"?`<button type="button" class="btn btn-ghost" data-sw="qlink|${id}">${X("link")}نسخ الرابط</button>`:""}</div></div>`;
+ return dr("معاينة المهمة",`${t.id} · ${esc(nm(w))}`,`<div class="sw-card sw-pvc">${head(t)}${why(t)}
+ <div class="sw-pvg">${row("user","المسؤول",esc(nm(w)))}${row("user-plus","طلبها",esc(nm(t.by)))}${row("user-check","المراجِع",t.rv?esc(nm(t.rv)):"—")}${row("calendar","الموعد",esc(D.due))}${row("timer","الوقت المسجّل",`<span class="num">${D.sp}</span> من ≈ <span class="num">${t.est}</span> س`)}${row("list-checks","قائمة التحقق",D.ckTot?`<span class="num">${D.ckDone}/${D.ckTot}</span>`:"—")}</div>
+ ${sec("align-right","الوصف",`<p class="sw-pvd">${esc(D.desc)}</p>`)}
+ ${D.ck.length?sec("list-checks","قائمة التحقق",`<ul class="sw-pvk">${D.ck.map(c=>`<li class="${c[1]?"ok":""}">${X(c[1]?"check-square":"square")}${esc(c[0])}</li>`).join("")}</ul>`,`${D.ckDone}/${D.ckTot}`):""}
+ ${sec("messages-square","التعليقات وآخر حركة",D.cm.map(c=>c.by?`<div class="sw-pvc1">${av(c.by)}<div><b>${esc(nm(c.by))} <small>${esc(c.at)}</small></b><p>${esc(c.txt)}</p></div></div>`:`<p class="sw-pvx">${X("activity")}آخر حركة: ${esc(c.txt)} <small>${esc(c.at)}</small></p>`).join(""),D.cm.length)}
+ ${D.att.length?sec("paperclip","المرفقات",`<div class="sw-pva">${D.att.map(a=>`<a href="tcTask.html">${X(/png$/.test(a)?"image":/xlsx$/.test(a)?"sheet":"file-text")}${esc(a)}</a>`).join("")}</div>`,D.att.length):""}
+ ${sec("sun","مراجعة اليوم",`<div class="sw-emp">${empEnt(w,t)}</div>${H.length?`<ul class="sw-pvh">${H.map(l=>{const k=KL(l.ph,l.k);return `<li><span class="num">${esc(l.at)}</span><span class="tag ${k[0]}">${k[1]}</span>${esc(nm(l.by))}${l.txt?` · ${esc(l.txt)}`:""}</li>`}).join("")}</ul>`:""}`)}
+ ${sec("message-circle-question","الاستفسار والمشاركة",`${Q.map(qaRow).join("")}${form}`,Q.length||null)}</div>`,"")};
 
 /* ---------- مراجعة مهامي ---------- */
 const myCard=(ph,t)=>{const O=OPT[ph],o=sub&&OBY(ph)[sub],am=ent(me(),"am",t.id);
@@ -124,7 +144,7 @@ const vWk=()=>{const A=db().auto,P=[me(),...team()],T=P.map(k=>WK[k]).reduce((a,
  <p class="sw-foot">${X("info")}الحضور من البصمة أو البرنامج، ووقت المهام من المؤقت. أبرز ما أُنجز من بيانات «منجزة» في مراجعة نهاية اليوم.</p>`};
 
 /* ---------- السجل ---------- */
-const KL=(ph,k)=>ph==="urg"?(k==="sent"?["r","طلب تنفيذ فوري"]:k==="start"?["g","بدء التنفيذ"]:["a","تعذّر البدء"]):ph==="rem"?["b","تذكير"]:ph==="mg"?(()=>{const o=MG.find(x=>x[0]===k);return [o[3],"الإدارة: "+o[2]]})():(()=>{const o=OBY(ph)[k];return [o[3],(ph==="am"?"بداية اليوم: ":"نهاية اليوم: ")+o[2]]})();
+const KL=(ph,k)=>ph==="ask"?(k==="ans"?["g","رد على استفسار"]:["b","استفسار"]):ph==="share"?["n","مشاركة"]:ph==="urg"?(k==="sent"?["r","طلب تنفيذ فوري"]:k==="start"?["g","بدء التنفيذ"]:["a","تعذّر البدء"]):ph==="rem"?["b","تذكير"]:ph==="mg"?(()=>{const o=MG.find(x=>x[0]===k);return [o[3],"الإدارة: "+o[2]]})():(()=>{const o=OBY(ph)[k];return [o[3],(ph==="am"?"بداية اليوم: ":"نهاية اليوم: ")+o[2]]})();
 const vL=()=>{const L=db().log;return `<div class="sw-mh"><div><h2>السجل</h2><p>كل قرار يُسجَّل أيضاً في سجل المهمة، والبيان يُكتب تعليقاً فيها باسم صاحبه. لا يُحذف شيء.</p></div></div>${L.length?`<div class="card flush"><div class="tw fit"><table class="sw-tbl"><thead><tr><th>الوقت</th><th>المهمة</th><th>الإجراء</th><th>بواسطة</th><th>البيان</th></tr></thead><tbody>${L.map(l=>{const t=BY[l.id],k=KL(l.ph,l.k);return `<tr><td class="num">${esc(l.at)}</td><td><span class="sw-ty ${t.ty}">${t.id}</span> ${esc(t.t)}</td><td><span class="tag ${k[0]}">${k[1]}</span></td><td>${esc(nm(l.by))}</td><td>${esc(l.txt)||"—"}</td></tr>`}).join("")}</tbody></table></div></div>`:`<div class="card sw-done">${X("history")}<h2>لا توجد إجراءات اليوم</h2><p>تُسجَّل هنا المراجعات وإجراءات الإدارة وطلبات التنفيذ الفوري والتذكيرات.</p></div>`}`};
 
 /* ---------- القائمة الجانبية ---------- */
@@ -145,7 +165,7 @@ const optsT=p=>amList(p).map(t=>`<option value="${t.id}">${t.id} · ${esc(t.t)}<
 const pplSel=p=>`<select data-swm="p">${team().map(k=>`<option value="${k}" ${k===p?"selected":""}>${esc(nm(k))}</option>`).join("")}</select>`;
 const dr=(h,p,b,f)=>`<div class="drawer-ov" data-sw-m><aside class="drawer sw-dr"><div class="modal-h"><div><h3>${h}</h3>${p?`<p class="ms">${p}</p>`:""}</div><button class="icon-btn" data-sw="mx" aria-label="إغلاق">${X("x")}</button></div><div class="sw-db">${b}</div>${f?`<div class="sw-mf">${f}<button type="button" class="btn btn-ghost" data-sw="mx">إلغاء</button></div>`:""}</aside></div>`;
 const modal=(k,p,tid)=>{p=p||team()[0];
- if(k==="pv"){const t=BY[tid],w=W.owner(t),a=ent(w,"am",t.id),z=ent(w,"pm",t.id);return dr("معاينة المهمة","",`<div class="sw-card sw-pvc">${head(t)}${why(t)}<div class="sw-emp"><b>${X("user")}${esc(nm(w))} · مراجعة اليوم</b>${empEnt(w,t)}</div><p class="sw-meta">${X("activity")}آخر حركة: ${esc(t.last)}${t.idle?" · منذ "+days(t.idle):""}</p></div>`,"")}
+ if(k==="pv")return pvDr(tid);
  if(k==="perm")return dr("صلاحيات جرد المهام","تُمنح من «الصلاحيات والأدوار». النطاق يحدد الموظفين الذين يظهرون في «مراجعة مهام الفريق».",
   `<div class="tw fit"><table class="sw-tbl sw-perm"><thead><tr><th>الصلاحية</th>${ROLES.map(r=>`<th class="${r[0]===db().as?"on":""}">${r[1]}</th>`).join("")}</tr></thead><tbody>${PERM.map(x=>`<tr><td><b>${x[1]}</b><small>${x[2]}</small></td>${ROLES.map(r=>`<td class="${r[0]===db().as?"on":""}">${r[3].includes(x[0])?X("check"):`<span class="mut">—</span>`}</td>`).join("")}</tr>`).join("")}<tr><td><b>النطاق</b></td>${ROLES.map(r=>`<td class="${r[0]===db().as?"on":""}"><small>${r[2]}</small></td>`).join("")}</tr></tbody></table></div>
   <p class="sw-hint">${X("info")}الرد على كارت المراجعة في الدردشة لصاحبه فقط، ويظهر لغيره للعرض. إجراءات الإدارة تُسجَّل باسم من نفّذها.</p>`,"");
@@ -196,7 +216,13 @@ if(!window.__SW){window.__SW=1;
   if(k==="pick"){cur=v;sub=null;re();return}
   if(k==="vw"){db().view=v;W.save();cur=null;sub=null;re();return}
   if(k==="dd"){if(cur!==v)sub=null;cur=v;pickD(v2);return}
-  if(k==="pv"){openM("pv",null,v);return}
+  if(k==="pv"){qaK="ask";openM("pv",null,v);return}
+  if(k==="qa"){qaK="ask";openM("pv",null,v);setTimeout(()=>{const x=document.querySelector('[data-swm="qtx"]');if(x){x.scrollIntoView({block:"center"});x.focus()}},0);return}
+  if(k==="qk"){qaK=v;const sc=document.querySelector(".sw-dr .sw-db"),y=sc?sc.scrollTop:0;openM("pv",null,v2);const s2=document.querySelector(".sw-dr .sw-db");if(s2)s2.scrollTop=y;return}
+  if(k==="qlink"){try{navigator.clipboard.writeText(location.origin+location.pathname.replace(/[^/]*$/,"")+"tcTask.html?id="+v)}catch(_){}toast(`نُسخ رابط <b>${v}</b>`);return}
+  if(k==="qsend"){const to=document.querySelector('[data-swm="qto"]').value,x=document.querySelector('[data-swm="qtx"]'),txt=x.value.trim();if(qaK==="ask"&&!txt){x.classList.add("err");x.focus();return}
+   W.qaSend(v,qaK,to,txt,me());const sc=document.querySelector(".sw-dr .sw-db"),y=sc?sc.scrollHeight:0;openM("pv",null,v);const s2=document.querySelector(".sw-dr .sw-db");if(s2)s2.scrollTop=y;
+   toast(qaK==="ask"?`أُرسل الاستفسار إلى <b>${esc(nm(to))}</b> في الدردشة`:`شوركت <b>${v}</b> مع ${to==="team"?"قناة الفريق":"<b>"+esc(nm(to))+"</b>"}`);re();return}
   if(k==="edit"){snap();if(isMy())W.unset(me(),sec,v);else W.mgUnset(v);cur=v;sub=null;re();toast(`<b>${v}</b> رجعت للمراجعة: اختر القرار من جديد`,1);return}
   if(k==="skip"){skip();return}if(k==="undo"){undo();return}
   if(k==="urg"||k==="rem"){openM(k,v,v2);return}
