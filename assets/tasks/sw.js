@@ -41,6 +41,12 @@ const subBox=(o,inner,note="")=>`<div class="sw-sub"><label>${X(o[1])}${o[4]} <s
 const inp=(o,ph)=>`<input data-sw-note placeholder="${ph}" aria-label="${o[4]}">`;
 const nav=n=>`<div class="sw-nav"><button type="button" class="btn btn-ghost sm" data-sw="skip">تخطّي <kbd>S</kbd></button>${hist.length?`<button type="button" class="btn btn-ghost sm" data-sw="undo">${X("undo-2")}تراجع <kbd>Z</kbd></button>`:""}<span>المتبقي ${num(n)}</span></div>`;
 
+/* ---------- قايمة مهام المراجعة: اللي اتراجع بقراره وبيانه، واللي فاضل ---------- */
+const qRow=(t,o,txt,extra="")=>`<div class="sw-qr ${cur===t.id?"on":""} ${o?"ok":""}"><button type="button" class="sw-qb" data-sw="${o?"edit":"pick"}|${t.id}"><span class="sw-ty ${t.ty}">${t.id}</span><span class="t"><b>${esc(t.t)}</b>${txt?`<small>${esc(txt)}</small>`:""}${extra}</span></button>${o?`<span class="sw-st ${o[3]}">${X(o[1])}${o[2]}</span><button type="button" class="btn btn-ghost sm" data-sw="edit|${t.id}">${X("pencil")}تعديل</button>`:cur===t.id?`<span class="sw-st b">${X("arrow-right")}الحالية</span>`:`<span class="sw-st n">لم تُراجع</span>`}</div>`;
+const qList=(title,rows,n,tot)=>`<div class="card flush sw-rl"><div class="sw-qh"><b>${X("list-checks")}${title}</b><small>تمت مراجعة ${num(n+"/"+tot)}</small></div>${rows||`<p class="mut">لا توجد مهام.</p>`}</div>`;
+const myList=ph=>{const L=ph==="am"?amList(me()):pmList(me()),ok=L.filter(t=>ent(me(),ph,t.id));
+ return qList(ph==="am"?"مهام مراجعة بداية اليوم":"مهام مراجعة نهاية اليوم",[...L.filter(t=>!ent(me(),ph,t.id)),...ok].map(t=>{const e=ent(me(),ph,t.id);return qRow(t,e&&OBY(ph)[e.k],e&&e.txt)}).join(""),ok.length,L.length)};
+
 /* ---------- مراجعة مهامي ---------- */
 const myCard=(ph,t)=>{const O=OPT[ph],o=sub&&OBY(ph)[sub],am=ent(me(),"am",t.id);
  return `<div class="card sw-card">${head(t,ph==="pm"&&am?`<span class="b">${X("sun")}ضمن خطة اليوم</span>`:"")}${ph==="am"?why(t):""}
@@ -58,7 +64,7 @@ const doneMy=ph=>{const td=today(me());
  return `<div class="card sw-done">${X("moon")}<h2>اكتملت مراجعة نهاية اليوم</h2><p>أُرسل تقرير اليوم، ويظهر المتبقي في مراجعة الغد.</p><div class="sw-dn"><a class="btn btn-primary" href="tcClose.html">${X("log-out")}توزيع الوقت وتسجيل الانصراف</a></div></div>`};
 const vMy=ph=>{const L=listOf(ph);if(!L.some(t=>t.id===cur)){cur=L[0]?L[0].id:null;sub=null}const t=cur&&BY[cur],A=db().auto,d=W.dayOf(me())[ph];
  return `<div class="sw-mh"><div><h2>${ph==="am"?"مراجعة بداية اليوم":"مراجعة نهاية اليوم"}</h2><p>${ph==="am"?"جميع المهام المفتوحة المسندة إليك. حدّد لكل مهمة موعد تنفيذها، أو أنها منجزة أو غير مطلوبة مع البيان. تصلك الساعة "+A.am+" في الدردشة أيضاً.":"مهام خطة اليوم وطلبات التنفيذ الفوري. حدّد ما تم في كل مهمة مع البيان. تصلك الساعة "+A.pm+"."}</p></div>${d&&d.at?`<span class="tag g">${X("check")}بدأت ${esc(d.at)}</span>`:""}</div>
- ${strip(ph)}${t?myCard(ph,t):doneMy(ph)}${ph==="pm"?report():""}`};
+ ${strip(ph)}${t?myCard(ph,t):doneMy(ph)}${myList(ph)}${ph==="pm"?report():""}`};
 
 /* ---------- مراجعة مهام الفريق: موظف ---------- */
 const amSt=p=>{const d=W.dayOf(p).am,l=amLeft(p).length;return !d||!d.at?["r","لم تبدأ"]:l?["a",d.at+" · متبقٍ "+l]:["g",d.at]};
@@ -78,7 +84,9 @@ const vEmp=p=>{const Q=can("team_manage")?mgQ(p):[];if(!Q.some(t=>t.id===cur)){c
  <div class="sw-ma">${can("urgent")?`<button type="button" class="btn btn-danger sw-red" data-sw="urg|${p}">${X("siren")}طلب تنفيذ فوري</button>`:""}${can("remind")?`<button type="button" class="btn btn-ghost" data-sw="rem|${p}">${X("bell-plus")}تذكير</button>`:""}<a class="btn btn-ghost" href="staffChat.html?program=tasks">${X("message-circle")}المحادثة</a></div></div>
  <div class="sw-strip"><div><small>${X("sun")}بداية اليوم</small><b class="sw-st ${a[0]}">${esc(a[1])}</b></div><div><small>${X("moon")}نهاية اليوم</small><b class="sw-st ${z[0]}">${esc(z[1])}</b></div><div><small>${X("siren")}آخر طلب تنفيذ فوري</small><b class="sw-st ${u?u.st==="wait"?"r":u.st==="start"?"g":"a":"n"}">${u?u.task+" · "+(u.st==="wait"?"بانتظار الاستلام":u.st==="start"?"بدأ بعد "+W.mins(u.at,u.ack)+" د":"تعذّر البدء"):"—"}</b></div></div>
  ${!can("team_manage")?`<p class="sw-note">${X("lock")}للعرض فقط. الإجراءات تتطلب صلاحية «إدارة مهام الفريق».</p>`:""}
- ${cur?mgCard(p,BY[cur]):`${can("team_manage")?`<div class="sw-okl">${X("check-check")}تمت مراجعة مهام ${esc(fn(p))} اليوم.</div>`:""}${empList(p)}`}`};
+ ${cur?mgCard(p,BY[cur]):can("team_manage")?`<div class="sw-okl">${X("check-check")}تمت مراجعة مهام ${esc(fn(p))} اليوم.</div>`:""}${can("team_manage")?teamList(p):empList(p)}`};
+const teamList=p=>{const L=TASKS_OF(p).filter(t=>t.st!=="closed"),ok=L.filter(t=>W.mgOf(t.id));
+ return qList("مهام "+esc(nm(p)),[...L.filter(t=>!W.mgOf(t.id)),...ok].map(t=>{const g=W.mgOf(t.id),o=g&&MG.find(x=>x[0]===g.k),a=ent(p,"am",t.id),oa=a&&OBY("am")[a.k];return qRow(t,o,g?(g.k==="move"?"إلى "+nm(g.to):g.txt):"",oa?`<small class="e">${X("user")}${esc(fn(p))}: ${oa[2]}${a.txt?" — "+esc(a.txt):""}</small>`:"")}).join(""),ok.length,L.length)};
 
 /* ---------- التقرير الأسبوعي ---------- */
 /* [أُغلق، متبقٍ، متأخر، حضور، على المهام، بداية اليوم من 5، نهاية اليوم من 5، التنفيذ الفوري، أبرز ما أُنجز] */
@@ -165,6 +173,8 @@ if(!window.__SW){window.__SW=1;
   if(k==="go"){sec=v;cur=null;sub=null;re();return}
   if(k==="as"){db().as=v;W.save();cur=null;sub=null;hist=[];okSec();re();toast("العرض كـ «"+ROLES.find(r=>r[0]===v)[1]+"»"+(v==="emp"?" (منى عادل)":" (أحمد سمير)"));return}
   if(k==="d"){pickD(v);return}if(k==="ok"){confirmSub();return}if(k==="cx"){sub=null;re();return}
+  if(k==="pick"){cur=v;sub=null;re();return}
+  if(k==="edit"){snap();if(isMy())W.unset(me(),sec,v);else W.mgUnset(v);cur=v;sub=null;re();toast(`<b>${v}</b> رجعت للمراجعة: اختر القرار من جديد`,1);return}
   if(k==="skip"){skip();return}if(k==="undo"){undo();return}
   if(k==="urg"||k==="rem"){openM(k,v,v2);return}
   if(k==="perm"||k==="auto"){openM(k);return}
