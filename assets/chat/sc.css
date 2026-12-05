@@ -217,3 +217,37 @@
 .sc-card .sc-mt{margin:0 0 4px}.sc-card .sc-note{margin:8px 0 12px}
 .sc-card .sc-rule:last-child{padding-bottom:14px}
 .sc-dlg.wd>.sc-db>.sc-note{margin-top:14px}
+
+/* v2.01 الموضوع + الموبايل (تطبيق ويب) */
+#sc-root{height:calc(100dvh - 64px)}
+.sc-ic.rp{color:var(--ink);font-weight:600}
+.sc-bk{display:none}
+.sc-pan.th{width:380px}
+.sc-pan.th .sc-msgs{padding-top:12px}
+.sc-par{margin:0 12px 4px;padding:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.sc-par .sc-m{padding-block:6px}
+.sc-pan .sc-cmp{padding:0 12px 12px}
+.sc-pan .sc-cmp .tb{flex-wrap:nowrap}
+.sc-pan .sc-cmp .als{margin-inline-start:4px;white-space:nowrap}
+.sc-cmp .als input{margin:0}
+.sc-cmp{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+@media (max-width:1100px){.sc-pan,.sc-pan.th{width:min(380px,100%)}}
+@media (max-width:760px){
+ #sc-root{height:calc(100dvh - 56px)}
+ .sc,.sc.ls{grid-template-columns:1fr}
+ .sc.ls .sc-side{display:flex;border:0}.sc.ls>.sc-main,.sc.ls>.sc-pan{display:none}
+ .sc-bk{display:inline-grid}
+ .sc-pan,.sc-pan.th{position:fixed;inset:0;width:100%;z-index:60;border:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
+ .sc-cvh{gap:6px;padding-inline:8px}.sc-cvh .sc-ic[data-sc="info"]:not(.sc-bk){display:none}
+ .sc-cvh .tt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ .sc-tabs{overflow-x:auto;scrollbar-width:none}.sc-tabs button{flex:none}
+ .sc-cmp{padding-inline:8px}
+ .sc-cmp textarea{font-size:16px} /* iOS ما يعملش zoom */
+ .sc-ma{inset-inline-end:8px}
+ .sc-act{max-width:100%}
+ .sc-dlg,.sc-dlg.wd,.sc-dlg.sm{width:100%;max-height:100dvh;border-radius:16px 16px 0 0;align-self:flex-end}
+ .sc-ov{align-items:flex-end;padding:0}
+ .sc-rule{flex-wrap:wrap;gap:8px}
+ .sc-mt{overflow-x:auto}.sc-mt table{min-width:440px}
+}
+@media (hover:none){.sc-m:hover .sc-ma{display:none}.sc-m.tap .sc-ma{display:flex}.sc-m.tap{background:var(--bg)}.sc-ma .sc-ic{width:36px;height:36px}}
