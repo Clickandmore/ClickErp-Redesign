@@ -85,13 +85,13 @@ if(PRG==="tasks"){
   CH.find(c=>c.id==="appr"),CH.find(c=>c.id==="hrc"),...CH.filter(c=>c.s==="dm")]);
  MODS=[["الخدمات",1,1,0],["التجارة",1,1,0],["المالية",1,1,1],["الموارد البشرية",1,0,0]];
 }
-/* جرد المهام (v2.01): كليك بيبعت لكل واحد جرد أول اليوم وآخر اليوم في المباشر مع مديره، والمدير يبعت «عاجل».
+/* جرد المهام (v2.02): كليك بيبعت لكل واحد مراجعة بداية اليوم ونهايته في المباشر مع مديره، والمدير يبعت «طلب تنفيذ فوري».
    كل رد بيرجع لشاشة الجرد (tcSweep) ويتطبّق على المهمة. منى هنا هي صاحبة المهام وأحمد مديرها */
 const SWD=PRG==="tasks"&&window.SWD;
 if(SWD){P.ahmed=["أحمد سمير","قائد الفريق"];PS.ahmed=["g","حاضر","جرد المهام"];
- const c={id:"d-ahmed",k:"dm",s:"dm",w:"ahmed",u:2,m:[m("click","09:00","",{swc:"am"}),m("ahmed","09:02","صباح الخير يا منى، ردّي على جرد أول اليوم علشان أعرف معاكي إيه النهارده.")]};
+ const c={id:"d-ahmed",k:"dm",s:"dm",w:"ahmed",u:2,m:[m("click","09:00","",{swc:"am"}),m("ahmed","09:02","صباح الخير يا منى، برجاء إكمال مراجعة بداية اليوم.")]};
  const amDone=()=>!SWD.amLeft("mona").length;
- const sync=first=>{SWD.urgFor("mona").forEach(u=>{if(!c.m.some(x=>x.swu===u.id)){c.m.push(m("click",u.at,"",{swu:u.id}));if(!first){c.u=(c.u||0)+1;say("عاجل من "+SWD.fn(u.by)+": "+u.task)}}});
+ const sync=first=>{SWD.urgFor("mona").forEach(u=>{if(!c.m.some(x=>x.swu===u.id)){c.m.push(m("click",u.at,"",{swu:u.id}));if(!first){c.u=(c.u||0)+1;say("طلب تنفيذ فوري من "+SWD.nm(u.by)+": "+u.task)}}});
   if(amDone()&&!c.m.some(x=>x.swc==="pm")){c.m.push(m("click",SWD.db.auto.pm,"",{swc:"pm"}));if(!first)c.u=(c.u||0)+1}};
  sync(1);CH.splice(CH.findIndex(x=>x.k==="dm"),0,c);
  SWD.onChange=()=>{sync();paint()}}
@@ -110,7 +110,7 @@ const members=c=>c.k==="dm"?[ME,c.w]:c.mb;
 const msgBy=(c,i)=>{for(const x of c.m){if(x.i===+i)return x;const t=(x.th||[]).find(y=>y.i===+i);if(t)return t}return null};
 const badge=c=>c.nt==="none"?0:c.k==="dm"||c.k==="group"?c.u:c.m.filter(x=>x.me).length&&c.u?c.m.filter(x=>x.me).length:0;
 const unread=()=>CH.reduce((n,c)=>n+badge(c),0);
-const prev=x=>x.del?"رسالة محذوفة":x.b||(x.swu?"عاجل":x.swc?(x.swc==="am"?"جرد أول اليوم":"جرد آخر اليوم"):x.act?x.act.t:x.f?x.f[0]:"");
+const prev=x=>x.del?"رسالة محذوفة":x.b||(x.swu?"طلب تنفيذ فوري":x.swc?(x.swc==="am"?"مراجعة بداية اليوم":"مراجعة نهاية اليوم"):x.act?x.act.t:x.f?x.f[0]:"");
 const pst=k=>{const p=PS[k];if(!p)return["o","متصل",""];return CAN_ATT?p:[p[0]==="n"?"n":"o",p[0]==="n"?"غير متصل":"متصل",""]};
 const av=(k,s="")=>k==="click"?`<span class="sc-av ${s} sys">${X("zap")}</span>`:`<span class="sc-av ${s}" style="--h:${[...k].reduce((a,c)=>a+c.charCodeAt(0),0)%360}">${esc(nm(k).slice(0,1))}${k===ME?"":`<i class="sc-dot ${pst(k)[0]}"></i>`}</span>`;
 const rich=s=>esc(s).replace(/@(\S+ \S+)/g,(q,n)=>Object.values(P).some(p=>p[0]===n)?`<mark class="${n===nm(ME)?"me":""}">@${n}</mark>`:q).replace(/\n/g,"<br>");

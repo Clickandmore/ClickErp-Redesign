@@ -1,8 +1,9 @@
-/* جرد المهام «جديد» (v2.01) — البيانات المشتركة بين شاشة الجرد (tcSweep) والدردشة (staffChat في برنامج المهام).
-   كل واحد بيجرد مهامه بنفسه، المدير زي الموظف، مرتين في اليوم:
-   · أول اليوم: لكل مهمة مفتوحة → النهارده / بكرة / الأسبوع ده / اتحلّت (بالحل) / مش مطلوبة (بالسبب). = معانا إيه.
-   · آخر اليوم: لكل مهمة النهارده → اتحلّت (الحل إيه؟) / اشتغلت وفاضل (فاضل إيه؟) / مالحقتش (ليه؟) / اتعطلت (مستني إيه؟). = اتعمل إيه وفاضل إيه.
-   أي رد بيغيّر المهمة لازم معاه سطر (فيدباك)، مش ضغطة بس. والمدير بيشوف الفريق، ويبعت «عاجل» (يسيب اللي في إيده ويبدأ) أو «تذكير».
+/* جرد المهام «جديد» (v2.02) — البيانات المشتركة بين شاشة الجرد (tcSweep) والدردشة (staffChat في برنامج المهام).
+   قسمين بالصلاحية:
+   · مراجعة مهامي (للجميع): بداية اليوم لكل مهمة مفتوحة (ضمن خطة اليوم / تأجيل إلى الغد / خلال الأسبوع / منجزة / غير مطلوبة)،
+     ونهاية اليوم لمهام اليوم (منجزة / منجزة جزئياً / لم تُنفّذ / متوقفة). أي قرار يغيّر المهمة أو يقول إنها لم تكتمل لازم معاه بيان.
+   · مراجعة مهام الفريق (بالصلاحية): حالة مراجعة كل موظف، ومهامه واحدة واحدة بإجراءات الإدارة (إغلاق، إلغاء، تعديل الموعد، إعادة إسناد)،
+     وطلب تنفيذ فوري، وتذكير، والتقرير الأسبوعي.
    الحفظ هنا في localStorage علشان النموذج يربط الشاشتين؛ في النظام: design/TASK-SWEEP.md */
 (function(){
 if(window.SWD)return;
@@ -49,33 +50,38 @@ const BY=Object.fromEntries(TASKS.map(t=>[t.id,t]));
 const ckDone=t=>{const m=/^(\d+)\/(\d+)$/.exec(t.ck);return m&&+m[2]>0&&m[1]===m[2]};
 /* تنبيه على المهمة وقت الجرد: بيساعد صاحبها يقرر، ومش بيقرر عنه */
 const flags=t=>{const f=[];
- if(ckDone(t))f.push(["done","check-check","التحقق خلص كله ("+t.ck+") ولسه مفتوحة"]);
- if(t.dup&&BY[t.dup])f.push(["dup","copy","شبه "+t.dup+": نفس الكلام"]);
- if(t.st==="awaiting_client"&&t.fu>0)f.push(["client","phone-call","بانتظار العميل، والمتابعة فاتت من "+t.fu+(t.fu>10?" يوم":" أيام")]);
- if(t.st==="on_hold"&&t.idle>=14)f.push(["hold","pause","معلّقة من "+t.idle+" يوم: "+t.hold]);
- if(t.idle>=14&&t.st!=="on_hold")f.push(["stale","hourglass","مفيش أي حركة من "+t.idle+" يوم"]);
- if(t.late>0)f.push(["late","calendar-x","متأخرة "+(t.late===1?"يوم":t.late===2?"يومين":t.late+(t.late>10?" يوم":" أيام"))]);
+ if(ckDone(t))f.push(["done","check-check","قائمة التحقق مكتملة ("+t.ck+") والمهمة مفتوحة"]);
+ if(t.dup&&BY[t.dup])f.push(["dup","copy","مشابهة للمهمة "+t.dup]);
+ if(t.st==="awaiting_client"&&t.fu>0)f.push(["client","phone-call","بانتظار العميل، وموعد المتابعة متأخر "+t.fu+(t.fu>10?" يوماً":" أيام")]);
+ if(t.st==="on_hold"&&t.idle>=14)f.push(["hold","pause","معلّقة منذ "+t.idle+" يوماً: "+t.hold]);
+ if(t.idle>=14&&t.st!=="on_hold")f.push(["stale","hourglass","لا توجد حركة منذ "+t.idle+" يوماً"]);
+ if(t.late>0)f.push(["late","calendar-x","متأخرة "+(t.late===1?"يوماً واحداً":t.late===2?"يومين":t.late+(t.late>10?" يوماً":" أيام"))]);
  return f};
-/* الاختيارات: [مفتاح، أيقونة، الاسم، اللون، سؤال الفيدباك (فاضي = مش لازم سطر)] */
-const AM=[["today","sun","النهارده","b",""],["tom","sunrise","بكرة","n",""],["week","calendar-range","الأسبوع ده","n",""],["done","check-circle-2","اتحلّت","g","الحل إيه؟ اتحلّت إزاي"],["drop","circle-slash","مش مطلوبة","n","ليه مش مطلوبة؟"]];
-const PM=[["done","check-circle-2","اتحلّت","g","الحل إيه؟ اتعمل إيه بالظبط"],["part","loader","اشتغلت وفاضل","a","فاضل إيه؟"],["miss","clock-alert","مالحقتش","n","ليه؟"],["block","octagon-pause","اتعطلت","r","مستني إيه أو مين؟"]];
+/* الاختيارات: [مفتاح، أيقونة، الاسم، اللون، البيان المطلوب (فاضي = بدون بيان)] */
+const AM=[["today","sun","ضمن خطة اليوم","b",""],["tom","sunrise","تأجيل إلى الغد","n",""],["week","calendar-range","خلال الأسبوع","n",""],["done","check-circle-2","منجزة","g","بيان الحل: ما الذي تم؟"],["drop","circle-slash","غير مطلوبة","n","سبب عدم الحاجة إليها"]];
+const PM=[["done","check-circle-2","منجزة","g","بيان الحل: ما الذي تم؟"],["part","loader","منجزة جزئياً","a","ما المتبقي؟"],["miss","clock-alert","لم تُنفّذ","n","سبب عدم التنفيذ"],["block","octagon-pause","متوقفة","r","سبب التوقف: بانتظار ماذا أو مَن؟"]];
+/* إجراءات الإدارة على مهام الفريق */
+const MG=[["keep","check","بدون إجراء","n",""],["close","check-circle-2","إغلاق","g","بيان الإغلاق"],["cancel","circle-slash","إلغاء","n","سبب الإلغاء"],["date","calendar-clock","تعديل الموعد","a","الموعد الجديد"],["move","user-round-cog","إعادة إسناد","b","إلى مَن؟"]];
+/* الصلاحيات: [مفتاح، الاسم، الوصف] — والأدوار: [مفتاح، الاسم، النطاق، الصلاحيات] */
+const PERM=[["own","مراجعة مهامي","بداية اليوم ونهايته لمهامه هو"],["team_view","عرض مراجعات الفريق","حالة مراجعة كل موظف وخطته وبياناته"],["team_manage","إدارة مهام الفريق","إغلاق، إلغاء، تعديل الموعد، إعادة الإسناد"],["urgent","طلب تنفيذ فوري","يظهر للموظف فوق أي شاشة، والبدء يوقف مؤقته الحالي"],["remind","إرسال تذكير","رسالة على مهمة في وقت محدد"],["report","التقرير الأسبوعي","المنجز والمتبقي والحضور مقابل وقت المهام"],["settings","إعدادات المراجعة","المواعيد ومهلة الاستجابة والإلزام قبل الانصراف"]];
+const ROLES=[["emp","موظف","مهامه فقط",["own"]],["lead","قائد فريق","فريقه المباشر",["own","team_view","team_manage","urgent","remind","report"]],["dept","مدير إدارة","موظفو إدارته",["own","team_view","team_manage","urgent","remind","report"]],["admin","مدير النظام","كل الشركة",PERM.map(p=>p[0])]];
 const OPT={am:AM,pm:PM},OBY=ph=>Object.fromEntries(OPT[ph].map(o=>[o[0],o]));
 
 /* ---------- الحفظ ---------- */
 const pad=n=>String(n).padStart(2,"0"),now=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
-const seed=()=>({v:2,auto:{on:1,am:"09:00",pm:"17:30",wk:"الخميس",wkt:"16:00",late:30},log:[],rem:[],
+const seed=()=>({v:3,as:"lead",mg:{},auto:{on:1,am:"09:00",pm:"17:30",wk:"الخميس",wkt:"16:00",late:30},log:[],rem:[],
  day:{
   ahmed:{am:{at:"09:05",it:{"OPS-0016":{k:"today"},"DATA-0009":{k:"today"},"SUP-0002":{k:"today"},"BUG-0037":{k:"tom"}}}},
   karim:{am:{at:"08:52",it:{"UPD-0879":{k:"today"},"BUG-0067":{k:"today"},"OPS-0034":{k:"week"},"BUG-0079":{k:"today"}}},
    pm:{at:"17:10",it:{"BUG-0067":{k:"done",txt:"شرط إعادة فتح التسوية كان بيرجّعها «مسدد جزئياً». اتصلح واترفع على الاختبار"},"BUG-0079":{k:"done",txt:"حقل التصنيف ماكانش من الحقول المسموح بحفظها. اتضاف واتجرب"},"UPD-0879":{k:"part",txt:"فاضل شاشة القيود المعلّقة والطباعة"}}}},
   yousef:{am:{at:"09:20",it:{"UPD-0927":{k:"today"},"BUG-0077":{k:"today"},"UPD-1048":{k:"tom"},"UPD-1080":{k:"done",txt:"اتختبرت كلها امبارح مع أحمد، والناقص كان النقل بس"}}}},
   omar:{am:{at:"10:40",it:{"BUG-0094":{k:"today"},"DATA-0012":{k:"today"},"UPD-1113":{k:"week"},"UPD-0910":{k:"drop",txt:"اتعملت ضمن مراجعة نظام العميل الشهر اللي فات"}}}}},
- urg:[{id:"u1",task:"BUG-0094",to:"omar",by:"ahmed",at:"11:05",note:"العميل واقف، محتاجينها قبل الضهر",st:"start",ack:"11:08",stop:"DATA-0012"},
-  {id:"u2",task:"BUG-0093",to:"mona",by:"ahmed",at:"11:20",note:"عميل بيشتكي إن رسايل بتضيع. سيبي اللي في إيدك وابدئي فيها",st:"wait"}]});
+ urg:[{id:"u1",task:"BUG-0094",to:"omar",by:"ahmed",at:"11:05",note:"العميل متوقف عن العمل، والمطلوب إنجازها قبل الظهر",st:"start",ack:"11:08",stop:"DATA-0012"},
+  {id:"u2",task:"BUG-0093",to:"mona",by:"ahmed",at:"11:20",note:"عميل أبلغ عن فقد رسائل. يُرجى البدء فوراً",st:"wait"}]});
 let DB;try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
-if(!DB||DB.v!==2)DB=seed();
+if(!DB||DB.v!==3)DB=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(_){}};
-const reload=()=>{try{const n=JSON.parse(localStorage.getItem(KEY)||"null");if(n&&n.v===2)DB=n}catch(_){}return DB};
+const reload=()=>{try{const n=JSON.parse(localStorage.getItem(KEY)||"null");if(n&&n.v===3)DB=n}catch(_){}return DB};
 const reset=()=>{DB=seed();save();return DB};
 const nm=k=>(TEAM.find(p=>p[0]===k)||[k,k])[1],fn=k=>nm(k).split(" ")[0],role=k=>(TEAM.find(p=>p[0]===k)||[])[2]||"";
 
@@ -84,10 +90,12 @@ const dayOf=p=>DB.day[p]=DB.day[p]||{};
 const ent=(p,ph,id)=>((dayOf(p)[ph]||{}).it||{})[id];
 /* «اتحلّت» على مهمة ليها مراجِع ولسه ماوصلتش للاختبار بتروح للمراجِع؛ غير كده بتتقفل. والحل بيتكتب تعليق في المهمة */
 const after=(t,k)=>k==="done"?(t.rv&&t.rv!==t.who&&["backlog","new","in_progress"].includes(t.st)?"internal_test":"closed"):k==="drop"?"closed":k==="block"?"on_hold":t.st;
-const eff=t=>{const p=ent(t.who,"pm",t.id),a=ent(t.who,"am",t.id);if(p&&(p.k==="done"||p.k==="block"))return after(t,p.k);if(a&&(a.k==="done"||a.k==="drop"))return after(t,a.k);return t.st};
+const mgOf=id=>DB.mg[id];
+const owner=t=>{const m=DB.mg[t.id];return m&&m.k==="move"?m.to:t.who};
+const eff=t=>{const g=DB.mg[t.id];if(g&&(g.k==="close"||g.k==="cancel"))return "closed";const p=ent(t.who,"pm",t.id),a=ent(t.who,"am",t.id);if(p&&(p.k==="done"||p.k==="block"))return after(t,p.k);if(a&&(a.k==="done"||a.k==="drop"))return after(t,a.k);return t.st};
 const open=t=>eff(t)!=="closed";
 /* أول اليوم: كل المهام المفتوحة أول ما اليوم بدأ، اللي عليها تنبيه الأول */
-const amList=p=>TASKS.filter(t=>t.who===p&&t.st!=="closed").sort((a,b)=>flags(b).length-flags(a).length||b.idle-a.idle);
+const amList=p=>TASKS.filter(t=>owner(t)===p&&t.st!=="closed"&&!(DB.mg[t.id]&&["close","cancel"].includes(DB.mg[t.id].k))).sort((a,b)=>flags(b).length-flags(a).length||b.idle-a.idle);
 const amLeft=p=>amList(p).filter(t=>!ent(p,"am",t.id));
 const today=p=>amList(p).filter(t=>{const a=ent(p,"am",t.id);return a&&a.k==="today"});
 /* آخر اليوم: اللي اتحط «النهارده» + العاجل اللي اتبدأ */
@@ -99,6 +107,8 @@ const unset=(p,ph,id)=>{const d=dayOf(p);if(d[ph]&&d[ph].it)delete d[ph].it[id];
 const urgFor=p=>DB.urg.filter(u=>u.to===p);
 const urgSend=(task,to,note,by)=>{const u={id:"u"+Date.now().toString(36),task,to,by:by||ME,at:now(),note:note||"",st:"wait"};DB.urg.push(u);DB.log.unshift({id:task,ph:"urg",k:"sent",txt:note||"",by:by||ME,at:u.at});save();return u};
 const urgAck=(id,st,why,stop)=>{const u=DB.urg.find(x=>x.id===id);if(!u)return;u.st=st;u.ack=now();if(why)u.why=why;if(stop)u.stop=stop;DB.log.unshift({id:u.task,ph:"urg",k:st,txt:why||"",by:u.to,at:u.ack});save()};
+const mgSet=(id,k,txt,to,by)=>{DB.mg[id]={k,txt:txt||"",to:to||"",by:by||ME,at:now()};DB.log.unshift({id,ph:"mg",k,txt:(txt||"")+(to?" → "+nm(to):""),by:by||ME,at:now()});save()};
+const mgUnset=id=>{delete DB.mg[id];save()};
 const remSend=(task,to,when,note,by)=>{DB.rem.push({id:"r"+Date.now().toString(36),task,to,by:by||ME,at:now(),when,note:note||""});DB.log.unshift({id:task,ph:"rem",k:"sent",txt:when+(note?" · "+note:""),by:by||ME,at:now()});save()};
 const mins=(a,b)=>{const m=s=>{const[h,mm]=String(s).split(":");return h*60+ +mm};return Math.max(0,m(b)-m(a))};
 
@@ -106,27 +116,27 @@ const mins=(a,b)=>{const m=s=>{const[h,mm]=String(s).split(":");return h*60+ +mm
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const X=n=>`<i data-lucide="${n}"></i>`;
 const UI={row:null,k:null};
-const chosen=(ph,e,t)=>{const o=OBY(ph)[e.k],rv=e.k==="done"&&after(t,"done")==="internal_test";return `<div class="swc-a ${o[3]}">${X(o[1])}<span><b>${o[2]}${rv?" · راحت للمراجعة عند "+esc(fn(t.rv)):e.k==="done"||e.k==="drop"?" · اتقفلت":e.k==="block"?" · اتعلّقت":e.k==="miss"||e.k==="part"?" · اتنقلت لبكرة":""}</b>${e.txt?`<small>${esc(e.txt)}</small>`:""}</span></div>`};
-const sub2=(key,ph,o)=>`<div class="swc-sub" data-swc-row="${key}"><small>${X(o[1])}${o[4]}</small><div class="swc-in"><input data-swc-n placeholder="${ph==="pm"&&o[0]==="done"?"مثلاً: الشرط كان غلط في الفلتر، اتصلح واتجرب":"اكتب سطر"}" aria-label="${o[4]}"><button type="button" class="btn btn-primary" data-swc="send|${key}">${X("send-horizontal")}ابعت</button><button type="button" class="btn btn-ghost" data-swc="x">إلغاء</button></div></div>`;
+const chosen=(ph,e,t)=>{const o=OBY(ph)[e.k],rv=e.k==="done"&&after(t,"done")==="internal_test";return `<div class="swc-a ${o[3]}">${X(o[1])}<span><b>${o[2]}${rv?" · أُحيلت للمراجعة لدى "+esc(fn(t.rv)):e.k==="done"||e.k==="drop"?" · أُغلقت":e.k==="block"?" · عُلّقت":e.k==="miss"||e.k==="part"?" · تُرحّل للغد":""}</b>${e.txt?`<small>${esc(e.txt)}</small>`:""}</span></div>`};
+const sub2=(key,ph,o)=>`<div class="swc-sub" data-swc-row="${key}"><small>${X(o[1])}${o[4]}</small><div class="swc-in"><input data-swc-n placeholder="${o[0]==="done"?"مثال: تم تصحيح شرط الفلتر واختباره على بيانات العميل":"اكتب البيان"}" aria-label="${o[4]}"><button type="button" class="btn btn-primary" data-swc="send|${key}">${X("send-horizontal")}إرسال</button><button type="button" class="btn btn-ghost" data-swc="x">إلغاء</button></div></div>`;
 const card=(p,ph,mode)=>{const L=ph==="am"?amList(p):pmList(p),n=L.filter(t=>ent(p,ph,t.id)).length,all=L.length&&n===L.length,td=today(p),A=DB.auto;
- const head=(ph==="am"?"جرد أول اليوم":"جرد آخر اليوم")+(mode==="prev"?" · "+fn(p):"");
- const sub=ph==="am"?"معاك إيه النهارده؟ لكل مهمة: النهارده، بكرة، الأسبوع ده، أو خلصت":"اتعمل إيه وفاضل إيه؟ كل رد معاه سطر";
+ const head=(ph==="am"?"مراجعة بداية اليوم":"مراجعة نهاية اليوم")+(mode==="prev"?" · "+nm(p):"");
+ const sub=ph==="am"?"حدّد لكل مهمة مفتوحة: ضمن خطة اليوم، أو تأجيل، أو منجزة، أو غير مطلوبة":"حدّد ما تم في مهام اليوم، مع بيان لكل مهمة";
  return `<div class="swc ${ph}"><div class="swc-h"><span class="swc-i">${X(ph==="am"?"sun":"moon")}</span><div><b>${head}</b><small>${sub}</small></div><span class="swc-p num">${n}/${L.length}</span></div>
  <div class="swc-bar" role="img" aria-label="اترد على ${n} من ${L.length}"><i style="width:${L.length?n/L.length*100:0}%"></i></div>
  ${L.map(t=>{const e=ent(p,ph,t.id),f=flags(t)[0],key=p+"|"+ph+"|"+t.id;return `<div class="swc-r ${e?"ok":""}"><div class="swc-t"><a href="tcTask.html" class="num">${t.id}</a><b>${esc(t.t)}</b><small>${f?esc(f[2]):ST[t.st]}${t.c&&t.c!=="شغل داخلي"?" · "+esc(t.c):""}</small></div>
-  ${e?`<div class="swc-ok">${chosen(ph,e,t)}<button type="button" class="swc-u" data-swc="undo|${key}">غيّر</button></div>`:UI.row===key?sub2(key,ph,OBY(ph)[UI.k]):`<div class="swc-b">${OPT[ph].map(o=>`<button type="button" class="${o[3]}" data-swc="a|${key}|${o[0]}">${X(o[1])}${o[2]}</button>`).join("")}</div>`}</div>`}).join("")||`<p class="swc-e">${ph==="pm"?"مفيش مهام اتحطت «النهارده» في جرد أول اليوم.":"مفيش مهام مفتوحة."}</p>`}
- <div class="swc-f">${ph==="am"?(all?`${X("check-check")}<span>خطة النهارده: ${td.length} مهام · ≈ ${hrs(td)} ساعات. ${esc(fn(MGR))} شايفها.</span>`:`${X("clock")}<span>فاضل ${L.length-n}. لو ماخلصش لحد ${addM(A.am,A.late)}، ${esc(fn(MGR))} بيتبلّغ.</span>`)
-  :(all?`${X("check-check")}<span>تقرير اليوم اتبعت لـ ${esc(fn(MGR))}، واللي فاضل اتنقل لبكرة لوحده.</span>`:`${X("clock")}<span>فاضل ${L.length-n} قبل ما تقفّل يومك.</span>`)}</div></div>`};
+  ${e?`<div class="swc-ok">${chosen(ph,e,t)}<button type="button" class="swc-u" data-swc="undo|${key}">تعديل</button></div>`:UI.row===key?sub2(key,ph,OBY(ph)[UI.k]):`<div class="swc-b">${OPT[ph].map(o=>`<button type="button" class="${o[3]}" data-swc="a|${key}|${o[0]}">${X(o[1])}${o[2]}</button>`).join("")}</div>`}</div>`}).join("")||`<p class="swc-e">${ph==="pm"?"لا توجد مهام ضمن خطة اليوم.":"لا توجد مهام مفتوحة."}</p>`}
+ <div class="swc-f">${ph==="am"?(all?`${X("check-check")}<span>خطة اليوم: ${td.length} مهام · ≈ ${hrs(td)} ساعات. أُرسلت إلى ${esc(nm(MGR))}.</span>`:`${X("clock")}<span>المتبقي ${L.length-n}. إذا لم تكتمل المراجعة حتى ${addM(A.am,A.late)} يُبلَّغ ${esc(nm(MGR))}.</span>`)
+  :(all?`${X("check-check")}<span>أُرسل تقرير اليوم إلى ${esc(nm(MGR))}، ويُرحَّل المتبقي إلى الغد.</span>`:`${X("clock")}<span>المتبقي ${L.length-n} قبل تسجيل الانصراف.</span>`)}</div></div>`};
 const addM=(t,m)=>{const[h,mm]=t.split(":").map(Number),x=h*60+mm+m;return pad(Math.floor(x/60))+":"+pad(x%60)};
 /* كارت «عاجل» */
 const urgCard=(u,mode)=>{const t=BY[u.task];if(!t)return "";const mine=mode!=="prev";
- return `<div class="swc urg ${u.st}"><div class="swc-h"><span class="swc-i">${X("siren")}</span><div><b>عاجل من ${esc(fn(u.by))}: سيب اللي في إيدك</b><small>${mode==="prev"?"لـ "+esc(nm(u.to))+" · ":""}${esc(u.at)}${u.st==="wait"?" · مستني يستلم":""}</small></div></div>
+ return `<div class="swc urg ${u.st}"><div class="swc-h"><span class="swc-i">${X("siren")}</span><div><b>طلب تنفيذ فوري من ${esc(nm(u.by))}</b><small>${mode==="prev"?"إلى "+esc(nm(u.to))+" · ":""}${esc(u.at)}${u.st==="wait"?" · بانتظار الاستلام":""}</small></div></div>
  <div class="swc-r"><div class="swc-t"><a href="tcTask.html" class="num">${t.id}</a><b>${esc(t.t)}</b><small>${esc(t.c)} · ${PR[t.pr][1]}</small></div>${u.note?`<p class="swc-q">${X("message-circle")}<span>${esc(u.note)}</span></p>`:""}
- ${u.st==="start"?`<div class="swc-a g">${X("play")}<span><b>بدأ ${esc(u.ack)} · بعد ${mins(u.at,u.ack)} دقيقة</b><small>المؤقت اتنقل عليها${u.stop?"، و"+esc(u.stop)+" وقفت":""}.</small></span></div>`
-  :u.st==="cant"?`<div class="swc-a r">${X("x-circle")}<span><b>مش قادر دلوقتي · ${esc(u.ack)}</b><small>${esc(u.why)}</small></span></div>`
-  :UI.row==="u|"+u.id?`<div class="swc-sub" data-swc-row="u|${u.id}"><small>${X("x-circle")}ليه مش قادر دلوقتي؟ (${esc(fn(u.by))} هيتبلّغ على طول)</small><div class="swc-in"><input data-swc-n placeholder="مثلاً: في مكالمة مع عميل لحد 12" aria-label="السبب"><button type="button" class="btn btn-primary" data-swc="ucant|${u.id}">ابعت</button><button type="button" class="btn btn-ghost" data-swc="x">إلغاء</button></div></div>`
-  :`<div class="swc-b"><button type="button" class="r" data-swc="ustart|${u.id}">${X("play")}ببدأ دلوقتي</button><button type="button" class="n" data-swc="uno|${u.id}">${X("x-circle")}مش قادر دلوقتي</button></div>`}</div>
- <div class="swc-f">${X("info")}<span>${u.st==="wait"?"«ببدأ دلوقتي» بيوقّف المؤقت اللي شغال ويشغّله على المهمة دي. التنبيه ده بيعدّي «لا تزعجني».":u.st==="start"?"وقت الاستلام بيتسجل في تقرير الأسبوع.":"السبب وصل لـ "+esc(fn(u.by))+"."}</span></div></div>`};
+ ${u.st==="start"?`<div class="swc-a g">${X("play")}<span><b>بدأ التنفيذ ${esc(u.ack)} · بعد ${mins(u.at,u.ack)} دقيقة</b><small>انتقل المؤقت إليها${u.stop?"، وتوقف على "+esc(u.stop):""}.</small></span></div>`
+  :u.st==="cant"?`<div class="swc-a r">${X("x-circle")}<span><b>تعذّر البدء · ${esc(u.ack)}</b><small>${esc(u.why)}</small></span></div>`
+  :UI.row==="u|"+u.id?`<div class="swc-sub" data-swc-row="u|${u.id}"><small>${X("x-circle")}سبب تعذّر البدء (يُبلَّغ ${esc(nm(u.by))} فوراً)</small><div class="swc-in"><input data-swc-n placeholder="مثال: في اجتماع مع عميل حتى 12:00" aria-label="السبب"><button type="button" class="btn btn-primary" data-swc="ucant|${u.id}">إرسال</button><button type="button" class="btn btn-ghost" data-swc="x">إلغاء</button></div></div>`
+  :`<div class="swc-b"><button type="button" class="r" data-swc="ustart|${u.id}">${X("play")}بدء التنفيذ</button><button type="button" class="n" data-swc="uno|${u.id}">${X("x-circle")}تعذّر البدء</button></div>`}</div>
+ <div class="swc-f">${X("info")}<span>${u.st==="wait"?"«بدء التنفيذ» يوقف المؤقت الحالي ويبدأه على هذه المهمة. يتجاوز هذا التنبيه وضع «عدم الإزعاج».":u.st==="start"?"يُسجَّل وقت الاستلام في التقرير الأسبوعي.":"أُبلغ "+esc(nm(u.by))+" بالسبب."}</span></div></div>`};
 const fire=()=>{if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}});(SWD.onChange||function(){})()};
 const rowTxt=key=>{const r=document.querySelector(`[data-swc-row="${key}"]`),i=r&&r.querySelector("[data-swc-n]"),txt=i?i.value.trim():"";if(!txt){if(i){i.classList.add("err");i.focus()}return null}return txt};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-swc]");if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.swc.split("|"),k=v[0];
@@ -140,5 +150,5 @@ document.addEventListener("keydown",e=>{const i=e.target;if(i.matches&&i.matches
 window.addEventListener("storage",e=>{if(e.key===KEY){reload();(SWD.onChange||function(){})()}});
 /* المؤقت الشغال دلوقتي عند كل واحد (في النظام من TcTimeEntry المفتوح) */
 const running=p=>({mona:"UPD-0857",ahmed:"OPS-0016",yousef:"BUG-0077",karim:"UPD-0879"})[p]||"";
-window.SWD={running,KEY,TEAM,ME,MGR,ST,STC,PR,TY,TASKS,BY,AM,PM,OPT,OBY,flags,ckDone,after,eff,open,ent,amList,amLeft,today,pmList,pmLeft,hrs,set,unset,urgFor,urgSend,urgAck,remSend,mins,addM,card,urgCard,UI,esc,nm,fn,role,now,save,reload,reset,dayOf,get db(){return DB}};
+window.SWD={MG,PERM,ROLES,mgOf,mgSet,mgUnset,owner,running,KEY,TEAM,ME,MGR,ST,STC,PR,TY,TASKS,BY,AM,PM,OPT,OBY,flags,ckDone,after,eff,open,ent,amList,amLeft,today,pmList,pmLeft,hrs,set,unset,urgFor,urgSend,urgAck,remSend,mins,addM,card,urgCard,UI,esc,nm,fn,role,now,save,reload,reset,dayOf,get db(){return DB}};
 })();
