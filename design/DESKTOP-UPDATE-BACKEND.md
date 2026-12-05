@@ -3,7 +3,7 @@
 الهدف: تحديث البرنامج كله يتظبط من الموقع، من غير `.env` ولا دخول على السيرفر. الشركة بتختار طريقة التحديث وأقل نسخة مسموحة والدفعة الأولى، والموظف بيشوف في البرنامج النسخة والجديد فيها وبيحدّث بزرار.
 
 **التصميم:**
-- البرنامج: https://clickandmore.github.io/ClickErp-Redesign/desktop/?app=1&up=ready&set=1 (والحالات التانية `up=dl` و`up=mac` و`up=req`، و`&bar=1` للبار العائم). الكود في `assets/desktop/dk-up.js`.
+- البرنامج: https://clickandmore.github.io/ClickErp-Redesign/desktop/?app=1&up=ready&set=1 (والحالات التانية `up=dl` و`up=mac` و`up=req`). الكود في `assets/desktop/dk-up.js`.
 - إعدادات الشركة: https://clickandmore.github.io/ClickErp-Redesign/setDesktop.html?f=upd
 
 **الكود الحالي:** فرع `feature/desktop-self-update` في ClickERP2، وفي `click-desktop` الملف `src/updater.js`. الشرح في `docs/DESKTOP_RELEASES.md`.
@@ -123,12 +123,13 @@
 
 ## 4. المطلوب في البرنامج نفسه (click-desktop)
 ده مش باك اند، بس لازم ينزل مع U2:
-- `download()` في `updater.js` تبلّغ بالنسبة (`onChange({progress})`) كل 2% مثلاً، عشان الشريط في الشباك والبار.
+- `download()` في `updater.js` تبلّغ بالنسبة (`onChange({progress})`) كل 2% مثلاً، عشان النسبة في الهيدر وكارت التحديث.
 - تمشي على `install`: `ask` يعني مفيش `installOnQuit()`، و`manual` يعني مفيش تنزيل في الخلفية.
 - الحالة (`available` · `progress` · `ready` · `required` · `notes` · `checked_at`) تروح للواجهة بـ IPC، والشاشات زي التصميم:
-  - خانة النسخة تحت «تخصيص» في الشريط الجانبي.
+  - زرار التحديث في الهيدر جنب اسم البرنامج («بينزل» بنسبة، و«جاهز»، و«لازم تحدّث»).
+  - خانة النسخة تحت «تخصيص» في الشريط الجانبي، ونقطة لو فيه تحديث.
   - كارت التحديث في «تخصيص ← البرنامج».
-  - زرار «تحديث» في البار العائم، والكارت الصغير فوقه.
+  - البار العائم مفيهوش تحديث. لما الشباك مقفول، إشعار الجهاز هو اللي بيبلّغ.
   - شاشة القفل للتحديث اللازم.
 - «دوّر على تحديث» بيسأل على طول، من غير شرط الـ 10 دقايق اللي في `checkUpdate(soon)`.
 - يبعت U5 بعد كل تنزيل وتثبيت وفشل.
