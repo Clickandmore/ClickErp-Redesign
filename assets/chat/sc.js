@@ -45,12 +45,52 @@ const CH=[
  {id:"d-noura",k:"dm",s:"dm",w:"noura",u:0,m:[m("mona","16:40","هل تم إبلاغ العميل؟",{d:1}),m("noura","16:52","نعم، اليوم صباحاً.",{d:1})]},
  {id:"g-1",k:"group",s:"dm",mb:["mona","sultan","yaser"],u:0,m:[m("sultan","12:10","رحلة الغد: 3 عاملات على SV 432.",{d:1})]}];
 const PUB=[{id:"ideas",k:"public",s:"co",n:"أفكار",de:"اقتراحات التحسين",mb:["omar","hind"]},{id:"jed",k:"public",s:"co",n:"فرع-جدة",de:"تنسيق فرع جدة",mb:["sultan","salma"]}];
+/* كل برنامج له دردشته: دردشة الاستقدام منفصلة عن دردشة المهام وعن العام. نفس الشاشة والقواعد، والقنوات والسجلات والأقسام من البرنامج نفسه */
+const PRG=(()=>{let p=new URLSearchParams(location.search).get("program");try{if(!p)p=(window.name==="clickdesk"?sessionStorage:localStorage).getItem("clickerp-program")}catch(_){}return ["recruitment","general","tasks"].includes(p)?p:"recruitment"})();
+const PRGN={recruitment:"نظام الاستقدام",general:"النظام العام",tasks:"نظام المهام والموارد البشرية"}[PRG];
+const setAll=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n)},setArr=(a,n)=>{a.splice(0,a.length,...n)};
+/* الموديولات في جدول الإعدادات: [الاسم، قناة جاهزة، رسائل النظام، اعتماد من الرسالة] */
+let MODS=[["الاستقدام",1,1,0],["التأجير",1,1,0],["المالية",1,1,1],["الموارد البشرية",1,0,0]];
+if(PRG==="tasks"){
+ Object.assign(P,{mona:["منى عادل","مشرفة المشاريع"],noura:["نورة السبيعي","تصميم الواجهات"],fahd:["فهد الحربي","مطوّر"],sultan:["سلطان القرني","الاختبار"],salma:["سلمى حسين","خدمة العملاء"],yaser:["ياسر الشهري","مطوّر"]});
+ Object.assign(PS,{noura:["g","حاضرة","على مهمة 418 من 10:12"],sultan:["g","حاضر","يختبر مهمة 409"],yaser:["g","حاضر","على مهمة 421"]});
+ setAll(W,{tsk:["مركز المهام","list-checks","مهمة"],qa:["الاختبار والتسليم","flask-conical","مهمة اختبار"],hr:["الموارد البشرية","user-cog","طلب موظف"]});
+ setAll(RC,{"مهمة 418":{w:"tsk",t:"مهمة 418 · صفحة الدفع",s:"متأخرة يومين",tone:"r",go:"tcBoard"},"مهمة 421":{w:"tsk",t:"مهمة 421 · تقرير العملاء",s:"قيد التنفيذ",tone:"a",go:"tcBoard"},
+  "وقت 52":{w:"tsk",t:"تعديل وقت يدوي 52",s:"بانتظار الموافقة",tone:"a",go:"tcApprovals"},"مهمة 409":{w:"qa",t:"مهمة 409 · تسجيل الدخول",s:"بانتظار الاختبار",tone:"a",go:"tcQA"},
+  "إجازة 77":{w:"hr",t:"إجازة 77",s:"",tone:"n",go:"hrLeaves",np:1}});
+ setArr(CH,[CH[0],CH[1],
+  {id:"tsk",k:"private",s:"tsk",n:"متابعة-المهام",de:"المهام المتأخرة والمسندة",u:2,star:1,mb:["mona","noura","fahd","yaser"],m:[
+   m("click","09:40","",{act:{i:"مهمة 418",t:"مهمة 418 متأخرة يومين",s:"صفحة الدفع · المسؤولة: نورة السبيعي",b:[["ok","سجّل متابعة"],["no","تجاهل اليوم"]]}}),
+   m("yaser","10:02","رفعت أول نسخة من تقرير العملاء.",{rec:"مهمة 421"}),m("noura","10:20","@منى عادل صفحة الدفع محتاجة قرار على شكل الفاتورة قبل ما أكمل.",{me:1,rec:"مهمة 418"})]},
+  {id:"tm",k:"private",s:"tsk",n:"موافقات-الوقت",de:"تعديلات الوقت اليدوية",u:1,mb:["mona","omar"],m:[
+   m("click","09:15","",{act:{i:"وقت 52",t:"فهد الحربي أضاف 1:30 يدوياً",s:"مهمة 421 · أمس 18:00–19:30",b:[["ok","اعتمد"],["no","أرجعه"]]}})]},
+  {id:"qa",k:"private",s:"qa",n:"الاختبار",de:"المهام الجاهزة للاختبار والتسليم",u:0,mb:["mona","sultan","fahd"],m:[
+   m("click","11:00","",{act:{i:"مهمة 409",t:"مهمة 409 جاهزة للاختبار",s:"تسجيل الدخول · 6 حالات اختبار",b:[["ok","ابدأ الاختبار"]]}}),m("sultan","11:06","هبدأ فيها بعد الاستراحة.")]},
+  CH.find(c=>c.id==="hrc"),
+  {id:"d-fahd",k:"dm",s:"dm",w:"fahd",u:1,m:[m("fahd","10:58","رفعت التعديل على فرع التقارير، راجعيه لما تفضي.")]},
+  {id:"d-noura",k:"dm",s:"dm",w:"noura",u:0,m:[m("mona","16:40","العميل وافق على الألوان؟",{d:1}),m("noura","16:52","أيوه، الصبح.",{d:1})]},
+  {id:"g-1",k:"group",s:"dm",mb:["mona","sultan","yaser"],u:0,m:[m("sultan","12:10","عرض النسخة للعميل الخميس 11:00.",{d:1})]}]);
+ setArr(PUB,[{id:"ideas",k:"public",s:"co",n:"أفكار",de:"اقتراحات التحسين",mb:["omar","hind"]},{id:"design",k:"public",s:"tsk",n:"التصميم",de:"مراجعات التصميم",mb:["noura","fahd"]}]);
+ MODS=[["مركز المهام",1,1,0],["موافقات الوقت",1,1,1],["الاختبار والتسليم",1,1,0],["الموارد البشرية",1,0,0]];
+}else if(PRG==="general"){
+ Object.assign(P,{noura:["نورة السبيعي","المبيعات"],sultan:["سلطان القرني","الخدمات"],salma:["سلمى حسين","الكاشير"],yaser:["ياسر الشهري","المخزن"]});
+ Object.assign(PS,{noura:["g","حاضرة","فاتورة 3310"],yaser:["g","حاضر","جرد الرف B"]});
+ setAll(W,{svc:["الخدمات","wrench","طلب خدمة"],com:["التجارة","shopping-cart","فاتورة أو صنف"],fin:W.fin,hr:W.hr});
+ ["عقد 2240","عقد 2251","إيواء 91","عقد تأجير 512"].forEach(k=>delete RC[k]);
+ RC["طلب خدمة 88"]={w:"svc",t:"طلب خدمة 88 · صيانة تكييف",s:"موعد اليوم 15:00",tone:"a",go:"dashboard"};
+ RC["صنف 301"]={w:"com",t:"صنف 301 · ورق A4",s:"تحت حد الطلب",tone:"r",go:"cmItems"};
+ setArr(CH,[CH[0],CH[1],
+  {id:"svc",k:"private",s:"svc",n:"طلبات-الخدمة",de:"المواعيد والفنيين",u:1,star:1,mb:["mona","sultan"],m:[m("click","09:30","",{act:{i:"طلب خدمة 88",t:"طلب خدمة 88 بدون فني",s:"العميل: مكتبة الأفق · اليوم 15:00",b:[["ok","سجّل متابعة"]]}}),m("sultan","09:42","@منى عادل الفني الوحيد المتاح في جدة.",{me:1})]},
+  {id:"com",k:"private",s:"com",n:"المبيعات-والمخزون",de:"النواقص والمرتجعات",u:1,mb:["mona","noura","yaser","salma"],m:[m("click","08:50","",{act:{i:"صنف 301",t:"صنف 301 تحت حد الطلب",s:"الموجود 12 · حد الطلب 40",b:[["ok","سجّل متابعة"],["no","تجاهل اليوم"]]}}),m("yaser","09:05","طلبت من المورد، يوصل الأحد.")]},
+  CH.find(c=>c.id==="appr"),CH.find(c=>c.id==="hrc"),...CH.filter(c=>c.s==="dm")]);
+ MODS=[["الخدمات",1,1,0],["التجارة",1,1,0],["المالية",1,1,1],["الموارد البشرية",1,0,0]];
+}
 /* الرسالة اللي كتبتها أنا من دقايق (للتعديل) واللي فاتت مهلتها */
-CH.find(c=>c.id==="recf").m.push(m("mona","10:40","سأتابع مع العميل بعد الظهر.",{at:Date.now()-4*60000}));
+CH[2].m.push(m("mona","10:40",PRG==="tasks"?"هراجعها مع نورة بعد الظهر.":"سأتابع مع العميل بعد الظهر.",{at:Date.now()-4*60000}));
 CH.find(c=>c.id==="general").m.push(m("mona","08:45","صباح الخير، تقرير الأمس في القناة.",{at:Date.now()-140*60000}));
 
-const S={cur:(new URLSearchParams(location.search).get("c"))||"recf",view:"ch",tab:"msg",thr:null,info:0,q:"",cq:"",edit:null,dr:{},sch:[],sv:[],col:{},mod:null,toast:"",dockOpen:0,dockC:null,ls:0};
-if(!CH.some(c=>c.id===S.cur))S.cur="recf";
+const S={cur:(new URLSearchParams(location.search).get("c"))||CH[2].id,view:"ch",tab:"msg",thr:null,info:0,q:"",cq:"",edit:null,dr:{},sch:[],sv:[],col:{},mod:null,toast:"",dockOpen:0,dockC:null,ls:0};
+if(!CH.some(c=>c.id===S.cur))S.cur=CH[2].id;
 
 /* ---------- مساعدات ---------- */
 const nm=k=>(P[k]||[k])[0],fn=k=>nm(k).split(" ")[0];
@@ -91,7 +131,7 @@ const list=(c,ro)=>{let p=null,d=null,o="";const L=S.cq&&!ro?c.m.filter(x=>prev(
   if(!ro&&c.nl!=null&&k===c.nl&&k>0&&!S.cq){o+=`<div class="sc-nl"><span>رسائل جديدة</span></div>`;p=null}
   o+=msgH(c,x,{g:p&&p.w===x.w&&!x.me&&!p.act&&!x.act&&!p.sys&&mnt(x.t)-mnt(p.t)<=5,ro});p=x});
  return S.cq&&!L.length?empty("search","لا نتائج في هذه القناة"):o};
-const modOf=c=>W[c.s]?c.s:"rec";
+const modOf=c=>W[c.s]?c.s:Object.keys(W)[0];
 const composer=(c,k="")=>{const key=c.id+k,d=S.dr[key]||{},w=modOf(c);
  if(!k&&!canPost(c))return `<p class="sc-ro">${X("lock")}النشر هنا للإدارة. يمكنك الرد في موضوع على أي رسالة.</p>`;
  if(c.arch)return `<p class="sc-ro">${X("archive")}هذه القناة مؤرشفة.</p>`;
@@ -108,11 +148,11 @@ const sec=(k,t,L,add,nw)=>L.length||add?`<div class="sc-gh"><button type="button
 const lastT=c=>{const x=c.m[c.m.length-1];return x?mnt(x.t)-x.d*1440:-9999};
 const side=()=>{const men=CH.reduce((n,c)=>n+(c.u?c.m.filter(x=>x.me).length:0),0),dr=Object.keys(S.dr).filter(k=>(S.dr[k].b||"").trim()).length+S.sch.length,th=CH.reduce((n,c)=>n+c.m.filter(x=>(x.th||[]).length).length,0),
  qk=(v,i,t,n,r,nw)=>`<button type="button" class="sc-cr q ${S.view===v&&!S.q?"on":""}" data-sc="view|${v}">${X(i)}<span>${t}${nw?" "+NEW:""}</span>${n?`<em class="num ${r?"":"n"}">${n}</em>`:""}</button>`;
- return `<aside class="sc-side"><div class="sc-sh"><b>الدردشة</b>${ic("settings-2","إعدادات الدردشة","settings")}${ic("square-pen","رسالة جديدة","newmsg")}</div>
+ return `<aside class="sc-side"><div class="sc-sh"><b>الدردشة<small class="sc-prg">${PRGN}</small></b>${ic("settings-2","إعدادات الدردشة","settings")}${ic("square-pen","رسالة جديدة","newmsg")}</div>
  <label class="sc-gs">${X("search")}<input data-scq placeholder="ابحث في كل الرسائل" value="${esc(S.q)}" aria-label="ابحث في كل الرسائل"></label>
  <div class="sc-scroll">${qk("th","messages-square","المواضيع",th)}${qk("men","at-sign","الإشارات",men,1)}${qk("un","mail","غير مقروء",CH.filter(c=>c.u&&c.nt!=="none").length,0,1)}${qk("sv","bookmark","المحفوظ",S.sv.length,0,1)}${qk("dr","pencil","المسودات والمجدولة",dr,0,1)}${qk("dir","users","الزملاء",0,0,1)}
  ${sec("star","المميّزة",CH.filter(c=>c.star),"",NEW)}
- ${Object.keys(W).map(s=>sec(s,W[s][0],CH.filter(c=>c.s===s&&!c.star),ic("plus","قناة جديدة في "+W[s][0],"newch|"+s),s==="rec"?`<small class="sc-why" title="القنوات مجمّعة حسب الموديول (chat_channels.module)">${NEW}</small>`:"")).join("")}
+ ${Object.keys(W).map(s=>sec(s,W[s][0],CH.filter(c=>c.s===s&&!c.star),ic("plus","قناة جديدة في "+W[s][0],"newch|"+s),s===Object.keys(W)[0]?`<small class="sc-why" title="القنوات مجمّعة حسب الموديول (chat_channels.module)">${NEW}</small>`:"")).join("")}
  ${sec("co","الشركة",CH.filter(c=>c.s==="co"&&!c.star),ic("compass","تصفّح القنوات","browse")+ic("plus","قناة جديدة","newch|co"))}
  ${sec("dm","الرسائل المباشرة",CH.filter(c=>c.s==="dm"&&!c.star).sort((a,b)=>lastT(b)-lastT(a)),ic("plus","مراسلة زميل","newmsg"))}</div>
  <div class="sc-sf">${X("shield-check")}<small>الرسائل المباشرة خاصة: لا يقرأ مدير الدردشة محادثات ليس طرفاً فيها.</small></div></aside>`};
@@ -175,12 +215,13 @@ const MOD=()=>{const o=S.mod;if(!o)return"";const dlg=(t,b,f,w)=>`<div class="ov
  if(o.k==="cadd"){const c=chan(o.c);return dlg("إضافة أعضاء",Object.keys(P).filter(k=>k!=="click"&&!members(c).includes(k)).map(k=>`<div class="sc-mi">${av(k,"sm")}<span><b>${esc(nm(k))}</b><small>${esc(P[k][1])}</small></span>${btn("ghost","","إضافة","caddgo|"+o.c+"|"+k)}</div>`).join("")||empty("users","الكل أعضاء"),"","sm")}
  if(o.k==="leave")return dlg("مغادرة القناة؟",`<p>لن تصلك رسائلها، ويمكنك الانضمام مرة أخرى إن كانت عامة.</p>`,btn("danger","log-out","مغادرة","leavego|"+o.c)+btn("ghost","","إلغاء","mx"),"sm");
  if(o.k==="prof"){const k=o.w,p=pst(k);return dlg(esc(nm(k)),`<div class="sc-prof">${av(k,"xl")}<b>${esc(nm(k))}</b><small>${esc(P[k][1])}</small>${k==="click"?"":`<span class="sc-st ${p[0]}"><i></i>${esc(p[1])}${p[2]?" · "+esc(p[2]):""}</span>`}</div>`,k===ME||k==="click"?"":btn("primary","message-circle","مراسلة","dmto|"+k)+btn("ghost","user-round","الملف","noop",'data-go="hrEmployeeShow"'),"sm")}
- if(o.k==="settings"){const R=(t,h,c,nw)=>`<div class="sx-rule sc-rule"><div><b>${t}${nw?NEW:""}</b>${h?`<small>${h}</small>`:""}</div>${c}</div>`,T=on=>`<button type="button" class="sw ${on?"on":""}" data-sc="swt" role="switch" aria-checked="${on?"true":"false"}"></button>`,SL=(L,v)=>`<select class="sc-sel sc-ss">${L.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`,H=t=>`<div class="sc-sub">${t}</div>`;
-  return dlg("إعدادات الدردشة",`${H("القنوات")}${R("الموظفون ينشئون قنوات","عند الإيقاف، مديرو الدردشة فقط.",T(1))}${R("الأرشفة","مدير القناة أو مدير الدردشة. الرسائل تبقى للقراءة.",T(1))}
-  ${H("قنوات الموديولات "+NEW)}<div class="sc-mt"><table><thead><tr><th>الموديول</th><th>قناة جاهزة</th><th>رسائل النظام</th><th>اعتماد من الرسالة</th></tr></thead><tbody>${[["الاستقدام",1,1,0],["التأجير",1,1,0],["المالية",1,1,1],["الموارد البشرية",1,0,0],["مركز المهام",1,1,0]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${T(r[1])}</td><td>${T(r[2])}</td><td>${T(r[3])}</td></tr>`).join("")}</tbody></table></div>
-  <p class="sc-note">${X("key-round")}زر الاعتماد يظهر لمن يملك الصلاحية فقط، ويمر على نفس مسار الاعتماد في الشاشة.</p>
-  ${H("الرسائل")}${R("تعديل الرسالة وحذفها","لصاحب الرسالة فقط.",SL(["أول 15 دقيقة","أول ساعة","أي وقت","ممنوع"],"أول 15 دقيقة"),1)}${R("المذكرات الصوتية","",T(1))}${R("كتابة نص المذكرة","تحتاج خدمة تفريغ، ولها تكلفة.",T(0))}${R("أقصى حجم للملف","",`<span class="sx-num"><input class="num" value="25"><em>ميجا</em></span>`)}${R("الاحتفاظ بالرسائل","",SL(["دائماً","سنتان","سنة"],"دائماً"))}
-  ${H("حالة الزملاء "+NEW)}${R("تفاصيل الحضور للجميع","عند الإيقاف يراها من يملك صلاحية عرض الحضور، والباقي يرى «متصل / غير متصل».",T(0))}
+ if(o.k==="settings"){const R=(t,h,c,nw)=>`<div class="sx-rule sc-rule"><div><b>${t}${nw?NEW:""}</b>${h?`<small>${h}</small>`:""}</div>${c}</div>`,T=on=>`<button type="button" class="sw ${on?"on":""}" data-sc="swt" role="switch" aria-checked="${on?"true":"false"}"></button>`,SL=(L,v)=>`<select class="sc-sel sc-ss">${L.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`,
+   C=(i,t,d,b,nw)=>`<section class="sc-card"><header>${X(i)}<div><b>${t}${nw?NEW:""}</b>${d?`<small>${d}</small>`:""}</div></header>${b}</section>`;
+  return dlg("إعدادات الدردشة",`<div class="sc-scope">${X("layers")}<div><b>دردشة ${PRGN}</b><small>منفصلة عن دردشة البرامج التانية: القنوات والرسائل وقنوات الموديولات هنا خاصة بالبرنامج ده بس.</small></div></div>
+  ${C("hash","القنوات","مين يعمل قنوات، وإيه اللي يحصل للقديمة.",R("الموظفون ينشئون قنوات","عند الإيقاف، مديرو الدردشة فقط.",T(1))+R("الأرشفة","مدير القناة أو مدير الدردشة. الرسائل تبقى للقراءة.",T(1)))}
+  ${C("blocks","قنوات الموديولات","قناة جاهزة لكل موديول في "+PRGN+"، ورسائل النظام فيها.",`<div class="sc-mt"><table><thead><tr><th>الموديول</th><th>قناة جاهزة</th><th>رسائل النظام</th><th>اعتماد من الرسالة</th></tr></thead><tbody>${MODS.map(r=>`<tr><td><b>${r[0]}</b></td><td>${T(r[1])}</td><td>${T(r[2])}</td><td>${T(r[3])}</td></tr>`).join("")}</tbody></table></div><p class="sc-note">${X("key-round")}زر الاعتماد يظهر لمن يملك الصلاحية فقط، ويمر على نفس مسار الاعتماد في الشاشة.</p>`,1)}
+  ${C("message-square-text","الرسائل","التعديل والحذف والملفات والاحتفاظ.",R("تعديل الرسالة وحذفها","لصاحب الرسالة فقط.",SL(["أول 15 دقيقة","أول ساعة","أي وقت","ممنوع"],"أول 15 دقيقة"),1)+R("المذكرات الصوتية","",T(1))+R("كتابة نص المذكرة","تحتاج خدمة تفريغ، ولها تكلفة.",T(0))+R("أقصى حجم للملف","",`<span class="sx-num"><input class="num" value="25"><em>ميجا</em></span>`)+R("الاحتفاظ بالرسائل","",SL(["دائماً","سنتان","سنة"],"دائماً")))}
+  ${C("user-round-check","حالة الزملاء","من الحضور والبريك والمؤقت.",R("تفاصيل الحضور للجميع","عند الإيقاف يراها من يملك صلاحية عرض الحضور، والباقي يرى «متصل / غير متصل».",T(0)),1)}
   <p class="sc-note">${X("lock")}الرسائل المباشرة لا يقرؤها إلا أصحابها، ومدير الدردشة لا يقرأ محادثات ليس طرفاً فيها.</p>`,btn("primary","check","حفظ","setok")+btn("ghost","","إلغاء","mx"),"wd")}
  return ""};
 
@@ -275,7 +316,7 @@ document.addEventListener("keydown",e=>{const t=e.target;
  if(t.dataset.key&&e.key==="ArrowUp"&&!t.value){const c=CH.find(c=>t.dataset.key===c.id),x=c&&[...c.m].reverse().find(x=>x.w===ME&&!x.del);if(x&&canEdit(x)){e.preventDefault();S.edit=x.i;paint()}}});
 
 /* الشاشة ← قناة الموديول للدرج الجانبي */
-const modFor=p=>{p=p||"";if(/^(rental|hb)/.test(p))return "ren";if(/^(fin|invoices|supplier|musaned)/.test(p))return "fin";if(/^(hr|my)/.test(p))return "hr";return "rec"};
+const modFor=p=>{p=p||"";if(PRG==="tasks")return /^tcQA/.test(p)?"qa":/^(hr|my)/.test(p)?"hr":"tsk";if(PRG==="general")return /^cm/.test(p)?"com":/^fin/.test(p)?"fin":/^(hr|my)/.test(p)?"hr":"svc";if(/^(rental|hb)/.test(p))return "ren";if(/^(fin|invoices|supplier|musaned)/.test(p))return "fin";if(/^(hr|my)/.test(p))return "hr";return "rec"};
 
 window.SC={paint,unread,
  page:()=>shell(),
