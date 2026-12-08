@@ -11815,39 +11815,57 @@ const spTitle=sp=>{const x=sp.split("|");if(x[0]==="s")return [(+x[2]===9?"كل 
 const CB=(sp,set,lbl)=>{const ps=cellPs(sp);if(!ps.length)return `<td class="pr-na">—</td>`;const n=ps.reduce((a,p)=>a+(set.has(p)?1:0),0);
  return `<td class="${U.sel===sp?"pr-selc":""}" data-pr-hv="${sp}"><input type="checkbox" class="pr-cb" data-pr-cb="${sp}"${n===ps.length?" checked":""}${n&&n<ps.length?' data-ind="1"':""} aria-label="${esc(lbl)}"></td>`};
 const CHP=(ps,set)=>`<div class="pr-chips">${ps.map(p=>`<button class="pr-c${set.has(p)?" on":""}${SEN[p]?" s":""}${U.sel==="p|"+p?" pr-selc":""}" data-pr-p="${p}" data-pr-hv="p|${p}">${SEN[p]?X("shield-alert"):X(set.has(p)?"check":"plus")}${mark(LB[p],U.q.trim())}</button>`).join("")}</div>`;
-const grpTable=(d,g,set,f)=>{const gs=`g|${d.i}|${g[0]}`,q=U.q.trim();
- return `<table class="pr-mx"><thead><tr><th class="pr-tn">${g[0]==="عام"?d.n:esc(g[0])}</th><th>الكل</th>${COLN.map((c,i)=>`<th>${i===3?`<span class="pr-dh">${X("shield-alert")}${c}</span>`:c}</th>`).join("")}<th class="pr-to">صلاحيات أخرى</th></tr>
- ${f?"":`<tr class="pr-ca"><td><small>كل شاشات المجموعة</small></td>${CB(gs+"|9",set,"الكل")}${[0,1,2,3].map(i=>CB(gs+"|"+i,set,COLN[i]+" لكل الشاشات")).join("")}<td></td></tr>`}</thead><tbody>
+/* v2.05: أعمدة ثابتة لكل الجداول + رأس أعمدة واحد مثبّت فوق الجدول (بدل رأس لكل مجموعة) */
+const CG=`<colgroup><col><col class="c"><col class="c"><col class="c"><col class="c"><col class="c"><col class="o"></colgroup>`;
+const mxHead=()=>`<table class="pr-mx pr-mxh">${CG}<thead><tr><th class="pr-tn">الشاشة</th><th>الكل</th>${COLN.map((c,i)=>`<th>${i===3?`<span class="pr-dh">${X("shield-alert")}${c}</span>`:c}</th>`).join("")}<th class="pr-to">صلاحيات أخرى</th></tr></thead></table>`;
+const grpTable=(d,g,set,f)=>{const gs=`g|${d.i}|${g[0]}`,q=U.q.trim(),gn=g[0]==="عام"?d.n:esc(g[0]);
+ return `<table class="pr-mx">${CG}<thead>
+ ${f?`<tr class="pr-gt"><td colspan="7"><b>${gn}</b></td></tr>`:`<tr class="pr-ca"><td><b class="pr-gn">${gn}</b><small>كل الشاشات</small></td>${CB(gs+"|9",set,"الكل")}${[0,1,2,3].map(i=>CB(gs+"|"+i,set,COLN[i]+" لكل الشاشات")).join("")}<td></td></tr>`}</thead><tbody>
  ${g[1].map(o=>{const fr=f&&f[o.k],open=fr||U.open[o.k],ot=o.cc[4],on=ot.filter(p=>set.has(p)).length,n=has(set,o);
   return `<tr class="pr-sr${open?" open":""}${n?"":" off"}"><td data-pr-hv="s|${o.k}|9"><button class="pr-sh" data-pr-open="${o.k}" aria-expanded="${!!open}">${X("chevron-left")}<b>${mark(o.t,q)}</b></button></td>${CB(`s|${o.k}|9`,set,"الكل في "+o.t)}${[0,1,2,3].map(i=>CB(`s|${o.k}|${i}`,set,COLN[i]+" "+o.t)).join("")}
   <td class="pr-to">${ot.length?`<button class="pr-ob${on?" on":""}" data-pr-open="${o.k}"><span class="num">${on}/${ot.length}</span>${X(open?"chevron-up":"chevron-down")}</button>`:`<span class="pr-na">—</span>`}</td></tr>
   ${open?o.rc.map((c,ri)=>fr&&fr!=="all"&&!fr.has(ri)?"":`<tr class="pr-sub"><td data-pr-hv="r|${o.k}|${ri}|9"><span>${mark(o.rows[ri][0],q)}</span></td>${CB(`r|${o.k}|${ri}|9`,set,"الكل")}${[0,1,2,3].map(i=>CB(`r|${o.k}|${ri}|${i}`,set,COLN[i]+" "+o.rows[ri][0])).join("")}<td class="pr-to">${c[4].length?"":`<span class="pr-na">—</span>`}</td></tr>${c[4].length?`<tr class="pr-subx"><td colspan="7">${CHP(c[4],set)}</td></tr>`:""}`).join(""):""}`}).join("")}</tbody></table>`};
 const deptBlock=(d,set,f,head)=>{const sc=visScr(f).filter(o=>o.di===d.i);if(!sc.length)return "";const grps=[];sc.forEach(o=>{let g=grps.find(x=>x[0]===o.grp);if(!g)grps.push(g=[o.grp,[]]);g[1].push(o)});
  const n=d.scr.reduce((a,o)=>a+has(set,o),0);
- return `${head?`<div class="pr-dbh">${X(d.ic)}<b>${d.n}</b><small class="num">${n} من ${d.total}</small>${f?"":`<label class="pr-dall"><input type="checkbox" class="pr-cb" data-pr-cb="d|${d.i}|9"${n===d.total?" checked":""}${n&&n<d.total?' data-ind="1"':""}><span>كل ${d.n}</span></label>`}</div>`:""}${grps.map(g=>grpTable(d,g,set,f)).join("")}`};
+ /* v2.05: في «كل الصلاحيات» كل إدارة تنطوي، والأولى مفتوحة؛ البحث يفتح كل النتائج */
+ const open=!head||f||dOpen(d);
+ return `${head?`<div class="pr-dbh${open?"":" shut"}"><button class="pr-dtg" data-pr-dtog="${d.i}" aria-expanded="${!!open}">${X(open?"chevron-down":"chevron-left")}${X(d.ic)}<b>${d.n}</b><small class="num">${n} من ${d.total} · ${d.scr.length} شاشة</small></button><i class="pr-dm"><i style="width:${(n/d.total*100).toFixed(0)}%"></i></i>${f?"":`<label class="pr-dall"><input type="checkbox" class="pr-cb" data-pr-cb="d|${d.i}|9"${n===d.total?" checked":""}${n&&n<d.total?' data-ind="1"':""}><span>كل ${d.n}</span></label>`}</div>`:""}${open?grps.map(g=>grpTable(d,g,set,f)).join(""):""}`};
+const dOpen=d=>{U.dopen=U.dopen||{};return U.dopen[d.i]!==undefined?U.dopen[d.i]:DEPTS.indexOf(d)===0};
+const liveN=()=>ROLES.filter(x=>!x.del).length;
+/* v2.05: تبديل الدور من قائمة منسدلة بجانب اسمه (بدل شريط الأدوار الأفقي) */
+const rswH=()=>{const r=R();return `<div class="pr-rsw"><button class="pr-rbtn" data-pr-rmenu="" aria-expanded="${!!U.rmenu}" aria-haspopup="true" title="تبديل الدور">${X(U.mode==="new"?"shield-plus":r.prot?"crown":r.real?"shield":"shield-plus")}<span>الأدوار</span><em class="num">${liveN()}</em>${X("chevron-down")}</button>${U.rmenu?`<div class="pr-rmenu" data-pr-roles="">${rolesH()}</div>`:""}</div>`};
 const QK=[["all","check-check","الكل","تحديد كل الصلاحيات الظاهرة"],["view","eye","عرض فقط","عرض فقط: يلغي الإضافة والتعديل والحذف والأخرى"],["work","pencil","عرض وتعديل","عرض وإضافة وتعديل، بدون حذف وبدون الصلاحيات الأخرى"],["nodel","trash-2","بلا حذف","إزالة كل صلاحيات الحذف"],["nosens","shield-off","بلا حساسة","إزالة الحذف والاعتماد والتصدير ورؤية كل الفروع"],["none","square","إلغاء","إلغاء كل الصلاحيات الظاهرة"]];
 const editH=()=>{const r=R(),set=r.set,f=matchQ(),q=U.q.trim();
  const blocks=(U.d<0||f?DEPTS:[DEPTS[U.d]]).map(d=>deptBlock(d,set,f,U.d<0||f)).join("");
  const sp=scopePs(),son=sp.filter(p=>set.has(p)).length;
  const scopeName=f?`نتائج «${esc(q)}»`:U.d<0?"كل الصلاحيات":DEPTS[U.d].n;
- return `<div class="card pr-head"><div class="pr-hn"><input class="pr-name" data-pr-name="" value="${esc(r.name)}" aria-label="اسم الدور"${r.prot?" readonly":""}>
-  <div class="pr-tags">${r.real?TAG("n","دور حالي في ClickERP"):TAG("g","دور جديد")}${r.tpl&&!r.real&&TPL.find(t=>t[0]===r.tpl)?TAG("b","من قالب: "+TPL.find(t=>t[0]===r.tpl)[1]):""}<span class="pr-meta"><span class="num">${r.users}</span> مستخدم</span></div>
-  <div class="pr-ha"><button class="icon-btn" data-pr-dup="" title="نسخ الدور">${X("copy")}</button><button class="icon-btn" data-pr-exp="" title="تصدير بصيغة ClickERP (JSON)">${X("download")}</button><button class="icon-btn" data-pr-imp="" title="استيراد من ملف JSON"${r.prot?" disabled":""}>${X("upload")}</button><button class="icon-btn" data-pr-keys="" title="نسخ مفاتيح الصلاحيات">${X("clipboard-copy")}</button><button class="icon-btn pr-del" data-pr-delr="" title="حذف الدور"${r.prot?" disabled":""}>${X("trash-2")}</button><input type="file" accept=".json,application/json" data-pr-file="" hidden></div></div>
-  <p class="pr-sum">${summary(set)}</p>
-  <div class="pr-hs"><div class="pr-meter"><i style="width:${(set.size/TOTAL*100).toFixed(1)}%"></i></div><span><b class="num">${fmt(set.size)}</b> من <span class="num">${fmt(TOTAL)}</span> صلاحية · <b class="num">${fmt(sensN(set))}</b> حساسة</span>
-  <label class="pr-br">${X("git-branch")}<span>الفرع</span><select data-pr-br="">${BRS.map(b=>`<option value="${b}"${U.br===b?" selected":""}>${b===G?"كل الفروع (الصلاحيات العامة)":b+(r.cust.has(b)?" · خاصة":"")}</option>`).join("")}</select></label></div>
+ const au=audit(r),hist=(r.hist||[]).length;
+ /* v2.05: رأس الدور في سطر واحد مثبّت مع شريط الأدوات؛ الوصف خلف زر، والتحديد السريع قائمة واحدة */
+ const tpl=r.tpl&&!r.real&&TPL.find(t=>t[0]===r.tpl);
+ /* v2.05.1: سطر واحد — الحالة والمستخدمون تحت الاسم، والفرع «كل الفروع» فقط، وإجراءات الدور في قائمة «⋯» */
+ return `<div class="pr-stk"><div class="card pr-head pr-bar"><div class="pr-hn">${rswH()}
+  <div class="pr-nb"><input class="pr-name" data-pr-name="" value="${esc(r.name)}" aria-label="اسم الدور"${r.prot?" readonly":""}><small class="pr-nm2"><i class="pr-st2 ${r.real?"n":"g"}"></i>${r.real?"دور حالي في ClickERP":"دور جديد"}${tpl?` · من قالب: ${tpl[1]}`:""} · <span class="num">${r.users}</span> مستخدم</small></div>
+  <span class="pr-hmeter"><i class="pr-meter"><i style="width:${(set.size/TOTAL*100).toFixed(1)}%"></i></i><span><b class="num">${fmt(set.size)}</b> <small>من <span class="num">${fmt(TOTAL)}</span></small></span><span class="pr-sx" title="صلاحيات حساسة: حذف، اعتماد، تصدير، كل الفروع">${X("shield-alert")}<b class="num">${fmt(sensN(set))}</b></span></span>
+  <label class="pr-br" title="«كل الفروع» = الصلاحيات العامة للدور. اختر فرعاً لتعطيه صلاحيات خاصة به">${X("git-branch")}<select data-pr-br="" aria-label="الفرع">${BRS.map(b=>`<option value="${b}"${U.br===b?" selected":""}>${b===G?"كل الفروع":b+(r.cust.has(b)?" · خاصة":"")}</option>`).join("")}</select></label>
+  <button class="btn btn-ghost sm" data-pr-sumt="" aria-expanded="${!!U.sumOpen}">${X(U.sumOpen?"chevron-up":"text")}${U.sumOpen?"إخفاء الوصف":"وصف الدور"}</button>
+  <button class="btn btn-ghost sm pr-aud${au.length?" has":""}" data-pr-pane="audit" title="فحص الدور">${X("scan-search")}الفحص${au.length?`<em class="num">${au.length}</em>`:""}</button>
+  <div class="pr-am"><button class="icon-btn pr-amb" data-pr-amenu="" aria-expanded="${!!U.amenu}" aria-haspopup="true" aria-label="إجراءات الدور" title="إجراءات الدور">${X("more-horizontal")}</button>
+   ${U.amenu?`<div class="pr-amenu"><button data-pr-dup="">${X("copy")}<span>نسخ الدور</span></button><button data-pr-exp="">${X("download")}<span>تصدير (JSON)</span></button><button data-pr-imp=""${r.prot?" disabled":""}>${X("upload")}<span>استيراد من ملف</span></button><button data-pr-keys="">${X("clipboard-copy")}<span>نسخ مفاتيح الصلاحيات</span></button><i></i><button class="neg" data-pr-delr=""${r.prot?" disabled":""}>${X("trash-2")}<span>حذف الدور</span></button></div>`:""}
+   <input type="file" accept=".json,application/json" data-pr-file="" hidden></div></div>
+  ${U.sumOpen?`<p class="pr-sum">${summary(set)}</p>`:""}
   ${U.br!==G?(r.cust.has(U.br)?`<div class="cx-info pr-bri">${X("git-branch")}<span><b>${U.br}</b> له صلاحيات خاصة بهذا الدور، تختلف عن الصلاحيات العامة. بقية الفروع لا تتأثر.</span>${B("ghost sm","rotate-ccw","إرجاعه للصلاحيات العامة",'data-pr-brreset=""')}</div>`:`<div class="cx-info pr-bri">${X("git-branch")}<span><b>${U.br}</b> يستخدم الصلاحيات العامة للدور. إذا عدّلت وحفظت هنا تصبح صلاحيات خاصة بهذا الفرع فقط.</span></div>`):""}</div>
- <div class="pr-deps" role="tablist"><button role="tab" class="${U.d<0&&!f?"on":""}" data-pr-d="-1">${X("layers")}<span>كل الصلاحيات</span><em class="num">${fmt(set.size)}/${fmt(TOTAL)}</em><i class="pr-mini"><i style="width:${(set.size/TOTAL*100).toFixed(0)}%"></i></i></button>${DEPTS.map(x=>{const n=x.scr.reduce((a,o)=>a+has(set,o),0);return `<button role="tab" class="${x.i===U.d&&!f?"on":""}" data-pr-d="${x.i}">${X(x.ic)}<span>${x.n}</span><em class="num">${n}/${x.total}</em><i class="pr-mini"><i style="width:${(n/x.total*100).toFixed(0)}%"></i></i></button>`}).join("")}</div>
- <div class="card pr-qbar">
-  <div class="pr-qr"><div class="inp">${X("search")}<input data-pr-q="" value="${esc(U.q)}" placeholder="ابحث باسم الصلاحية أو وصفها أو الشاشة: حذف، تصدير، مساند، الضمان…">${q?`<button class="pr-qx" data-pr-qx="" title="مسح البحث">${X("x")}</button>`:""}</div>
+ <div class="card pr-qbar"><div class="pr-qr"><div class="inp">${X("search")}<input data-pr-q="" value="${esc(U.q)}" placeholder="ابحث باسم الصلاحية أو وصفها أو الشاشة: حذف، تصدير، مساند، الضمان…">${q?`<button class="pr-qx" data-pr-qx="" title="مسح البحث">${X("x")}</button>`:""}</div>
    <div class="seg pr-show">${[["all","الكل"],["on","المحدد"],["off","غير المحدد"]].map(x=>`<button class="${U.show===x[0]?"on":""}" data-pr-show="${x[0]}">${x[1]}</button>`).join("")}</div>
+   <div class="pr-qm"><button class="btn btn-ghost sm" data-pr-qmenu="" aria-expanded="${!!U.qmenu}" aria-haspopup="true"${r.prot?" disabled":""}>${X("mouse-pointer-click")}تحديد سريع${X("chevron-down")}</button>
+   ${U.qmenu?`<div class="pr-qmenu"><span class="pr-qs"><span>على <b>${scopeName}</b> · <span class="num">${fmt(son)}</span> من <span class="num">${fmt(sp.length)}</span> محددة</span></span>
+    ${QK.map(k=>`<button class="pr-q${k[0]==="none"||k[0]==="nosens"||k[0]==="nodel"?" neg":""}" data-pr-quick="${k[0]}" title="${k[3]}">${X(k[1])}<span><b>${k[2]}</b><small>${k[3]}</small></span></button>`).join("")}
+    <label class="pr-qc" title="انسخ اختيارات دور آخر على الصلاحيات الظاهرة">${X("copy")}<select data-pr-from=""><option value="">انسخ من دور…</option>${ROLES.map((x,i)=>i===U.r||x.del?"":`<option value="${i}">${esc(x.name)}</option>`).join("")}</select></label></div>`:""}</div>
    <button class="btn btn-ghost sm" data-pr-oall="">${X("chevrons-up-down")}${U.oall?"طي الكل":"فتح الكل"}</button>
-   <button class="btn btn-ghost sm" data-pr-back=""${(r.hist||[]).length?"":" disabled"} title="Ctrl+Z">${X("undo-2")}تراجع خطوة${(r.hist||[]).length?` <span class="num">(${r.hist.length})</span>`:""}</button></div>
-  <span class="pr-qs">${X("mouse-pointer-click")}<span>التحديد السريع على <b>${scopeName}</b> · <span class="num">${fmt(son)}</span> من <span class="num">${fmt(sp.length)}</span> محددة</span></span>
-  <div class="pr-qr">${QK.map(k=>`<button class="pr-q${k[0]==="none"||k[0]==="nosens"||k[0]==="nodel"?" neg":""}" data-pr-quick="${k[0]}" title="${k[3]}"${r.prot?" disabled":""}>${X(k[1])}${k[2]}</button>`).join("")}
-   <label class="pr-qc" title="انسخ اختيارات دور آخر على الصلاحيات الظاهرة">${X("copy")}<select data-pr-from=""${r.prot?" disabled":""}><option value="">انسخ من دور…</option>${ROLES.map((x,i)=>i===U.r||x.del?"":`<option value="${i}">${esc(x.name)}</option>`).join("")}</select></label></div></div>
+   <button class="btn btn-ghost sm" data-pr-back=""${hist?"":" disabled"} title="تراجع خطوة (Ctrl+Z)">${X("undo-2")}${hist?`<span class="num">${hist}</span>`:""}</button>
+   <button class="btn btn-ghost sm${U.pane?" on":""}" data-pr-pane="info" aria-pressed="${!!U.pane}">${X("panel-left")}تفاصيل الصلاحيات</button></div></div></div>
  ${r.prot?`<div class="cx-info pr-prot">${X("lock")}<span>دور محمي في ClickERP: يملك كل الصلاحيات الحالية وأي صلاحية تُضاف لاحقاً، ولا تُعدَّل صلاحياته من هنا.</span></div>`:""}
- <div class="card pr-list pr-tbl">${blocks||`<div class="pr-empty">${X("search-x")}<b>${f?"لا توجد صلاحية بهذا الاسم":"لا توجد شاشات بهذا الفلتر"}</b><small>${f?"جرّب كلمة أقصر: «حذف»، «تصدير»، «مساند»، «الضمان»":"غيّر «الكل / المحدد / غير المحدد»"}</small></div>`}</div>`};
+ <div class="pr-body"><nav class="pr-deps pr-dv" aria-label="الإدارات"><button class="${U.d<0&&!f?"on":""}" data-pr-d="-1" aria-current="${U.d<0&&!f}">${X("layers")}<span>كل الصلاحيات</span><em class="num">${fmt(set.size)}/${fmt(TOTAL)}</em><i class="pr-mini"><i style="width:${(set.size/TOTAL*100).toFixed(0)}%"></i></i></button>${DEPTS.map(x=>{const n=x.scr.reduce((a,o)=>a+has(set,o),0);return `<button class="${x.i===U.d&&!f?"on":""}" data-pr-d="${x.i}" aria-current="${x.i===U.d&&!f}">${X(x.ic)}<span>${x.n}</span><em class="num">${n}/${x.total}</em><i class="pr-mini"><i style="width:${(n/x.total*100).toFixed(0)}%"></i></i></button>`}).join("")}</nav>
+ <div class="card pr-list pr-tbl">${blocks?mxHead()+blocks:`<div class="pr-empty">${X("search-x")}<b>${f?"لا توجد صلاحية بهذا الاسم":"لا توجد شاشات بهذا الفلتر"}</b><small>${f?"جرّب كلمة أقصر: «حذف»، «تصدير»، «مساند»، «الضمان»":"غيّر «الكل / المحدد / غير المحدد»"}</small></div>`}</div></div>`};
 /* لوحة التفاصيل: اسم الصلاحية ووصفها ومفتاحها */
 const infoH=()=>{const sp=U.sel||U.hov;const set=R().set;
  if(!sp)return `<div class="pr-st">${X("info")}<b>تفاصيل الصلاحية</b></div><div class="pr-in0">${X("mouse-pointer-2")}<b>قف على أي مربع أو صلاحية</b><small>يظهر هنا اسمها ووصفها ومفتاحها في البرنامج، ولماذا هي حساسة. اضغط لتثبيت التفاصيل.</small></div>`;
@@ -11872,9 +11890,12 @@ const sideH=()=>{const r=R(),set=r.set,au=audit(r);
  else body=`<div class="pr-st">${X("shield-alert")}<b>صلاحيات حساسة</b><em class="num">${fmt(sens.length)}</em></div><small class="pr-none">الحذف والاعتماد والتصدير والإلغاء ورؤية كل الفروع.</small>
   ${sens.slice(0,40).map(p=>`<div class="pr-si" data-pr-hv="p|${p}"><span><b>${esc(PL(p))}</b><small>${esc(PATH(WHERE[p]))}</small></span><button class="icon-btn" data-pr-p="${p}" title="إزالة">${X("x")}</button></div>`).join("")}
   ${sens.length>40?`<small class="pr-none">و${sens.length-40} أخرى</small>`:""}`;
+ return `<div class="card pr-pane"><div class="pr-dwh"><b>${esc(r.name)}</b><small>لوحة الدور</small><button class="icon-btn" data-pr-pclose="" title="إغلاق (Esc)">${X("x")}</button></div><div class="pr-tabs">${tabs.map(x=>`<button class="${tb===x[0]?"on":""}" data-pr-tab="${x[0]}">${X(x[1])}<span>${x[2]}</span>${x[3]?`<em class="num">${x[3]}</em>`:""}</button>`).join("")}</div><div class="pr-pb" data-pr-info="">${body}</div></div>`};
+/* v2.05: شريط عائم أسفل الشاشة — رسالة آخر إجراء + التغييرات غير المحفوظة مع الإلغاء والحفظ */
+const floatH=()=>{if(U.mode!=="edit")return U.flash?`<div class="pr-flash">${X("check-circle-2")}<span>${U.flash}</span></div>`:"";
+ const r=R(),set=r.set;let add=0,rem=0;set.forEach(p=>{if(!r.base.has(p))add++});r.base.forEach(p=>{if(!set.has(p))rem++});
  return `${U.flash?`<div class="pr-flash">${X("check-circle-2")}<span>${U.flash}</span></div>`:""}
- ${diff[0]||diff[1]?`<div class="card pr-sv"><b>تغييرات غير محفوظة</b><small><span class="pr-plus num">+${diff[0]}</span> <span class="pr-minus num">−${diff[1]}</span> صلاحية منذ آخر حفظ</small><div class="b">${B("ghost sm","rotate-ccw","إلغاء كل التغييرات",'data-pr-undo=""')}${B("primary sm","save",U.br!==G?"حفظ لـ"+U.br:"حفظ الدور",'data-pr-save=""')}</div></div>`:""}
- <div class="card pr-pane"><div class="pr-tabs">${tabs.map(x=>`<button class="${tb===x[0]?"on":""}" data-pr-tab="${x[0]}">${X(x[1])}<span>${x[2]}</span>${x[3]?`<em class="num">${x[3]}</em>`:""}</button>`).join("")}</div><div class="pr-pb" data-pr-info="">${body}</div></div>`};
+ ${add||rem?`<div class="pr-sv"><span><b>تغييرات غير محفوظة</b><small><span class="pr-plus num">+${add}</span> <span class="pr-minus num">−${rem}</span> صلاحية منذ آخر حفظ</small></span>${B("ghost sm","rotate-ccw","إلغاء",'data-pr-undo=""')}${B("primary sm","save",U.br!==G?"حفظ لـ"+U.br:"حفظ الدور",'data-pr-save=""')}</div>`:""}`};
 /* ---------- دور جديد ---------- */
 const newH=()=>{const ways=[["tpl","layout-template","دور جاهز","اختر وظيفة ثم عدّل",""],["desc","message-square-text","صف الدور بكلامك","يقترح البرنامج الصلاحيات",NW],["copy","copy","انسخ دوراً موجوداً","وعدّل الفرق",""],["blank","square-dashed","من الصفر","كل الشاشات مغلقة",""]];
  let body="";
@@ -11891,12 +11912,15 @@ const newH=()=>{const ways=[["tpl","layout-template","دور جاهز","اختر
    <div class="pr-nf"><input class="pr-nm" data-pr-nm="" value="${esc(U.nm)}" placeholder="اسم الدور، مثلاً: موظف الاستقبال">${B("primary","check","إنشاء الدور بهذه الصلاحيات",'data-pr-create="desc"')}<small>تستطيع تعديل أي شاشة بعد الإنشاء.</small></div></div>`:""}`}
  else if(U.way==="copy")body=`<div class="pr-desc"><label>الدور المصدر</label><select data-pr-copy="">${ROLES.map((r,i)=>`<option value="${i}"${U.copy===i?" selected":""}>${esc(r.name)} — ${fmt(r.set.size)} صلاحية</option>`).join("")}</select><p class="pr-sum" style="margin-top:12px">${summary(ROLES[U.copy].set)}</p><div class="pr-nf"><input class="pr-nm" data-pr-nm="" value="${esc(U.nm)}" placeholder="اسم الدور الجديد">${B("primary","copy","نسخ وفتح للتعديل",'data-pr-create="copy"')}</div></div>`;
  else body=`<div class="pr-desc"><label>اسم الدور</label><div class="pr-nf"><input class="pr-nm" data-pr-nm="" value="${esc(U.nm)}" placeholder="مثلاً: مندوب التوصيل">${B("primary","plus","إنشاء دور فارغ",'data-pr-create="blank"')}</div><small class="pr-none">يبدأ الدور بلا صلاحيات، ثم تختار مستوى كل شاشة.</small></div>`;
- return `<div class="card pr-new"><div class="card-h"><div><h3>دور جديد</h3><p>اختر طريقة البداية. كل الطرق تنتهي بنفس شاشة التعديل.</p></div></div>
+ return `<div class="card pr-new"><div class="card-h pr-newh">${rswH()}<div><h3>دور جديد</h3><p>اختر طريقة البداية. كل الطرق تنتهي بنفس شاشة التعديل.</p></div></div>
   <div class="pr-ways">${ways.map(w=>`<button class="${U.way===w[0]?"on":""}" data-pr-way="${w[0]}">${X(w[1])}<span><b>${w[2]} ${w[4]}</b><small>${w[3]}</small></span></button>`).join("")}</div>${body}</div>`};
 /* ---------- الرسم والأحداث ---------- */
 const paint=()=>{const root=document.getElementById("prl");if(!root)return;const put=(s,h)=>{const el=root.querySelector(s);if(el)el.innerHTML=h};
- put("[data-pr-roles]",rolesH());put("[data-pr-main]",U.mode==="new"?newH():editH());put("[data-pr-side]",U.mode==="new"?newSideH():sideH());put("[data-pr-askw]",askH());ico();
+ put("[data-pr-main]",U.mode==="new"?`<div class="pr-newl"><div>${newH()}</div>${newSideH()}</div>`:editH());put("[data-pr-side]",U.mode==="new"?"":sideH());put("[data-pr-float]",floatH());put("[data-pr-askw]",askH());ico();
+ const sd=root.querySelector("[data-pr-side]");if(sd)sd.classList.toggle("open",!!U.pane&&U.mode==="edit");root.classList.toggle("pane-open",!!U.pane&&U.mode==="edit");stk();
  const f=root.querySelector("[data-pr-ask]");if(f&&document.activeElement&&!root.querySelector("[data-pr-ov]").contains(document.activeElement))f.focus()};
+/* ارتفاع الشريط المثبّت (الدور + الأدوات) ليثبت تحته رأس الأعمدة ورؤوس الإدارات */
+const stk=()=>{const root=document.getElementById("prl"),st=root&&root.querySelector(".pr-stk");if(root)root.style.setProperty("--pr-stk",(st?st.offsetHeight:0)+"px")};
 const paintInfo=()=>{const el=document.querySelector("#prl [data-pr-info]");if(el&&U.tab==="info"){el.innerHTML=infoH();ico()}};
 const newSideH=()=>`<div class="card pr-pane"><div class="pr-pb"><div class="pr-st">${X("info")}<b>كيف تعمل الصلاحيات</b></div><small class="pr-none">كل شاشة في القائمة صف في الجدول، وأعمدته: الكل · عرض · إضافة · تعديل · حذف. ما سوى ذلك (الاعتماد، التصدير، الطباعة، رؤية كل الفروع…) في عمود «صلاحيات أخرى» ويظهر بالضغط على الشاشة. وعند الوقوف على أي مربع تظهر أسماء صلاحياته ووصفها في هذه اللوحة.</small>
  <div class="pr-st" style="margin-top:14px">${X("database")}<b>من ClickERP</b></div><small class="pr-none"><b class="num">${fmt(TOTAL)}</b> صلاحية في <b class="num">${SCR.length}</b> شاشة و<b class="num">${DEPTS.length}</b> أقسام، بنفس أسماء شاشة الصلاحيات الحالية ومفاتيحها.</small></div></div>`;
@@ -11910,14 +11934,15 @@ const quick=k=>{const f=matchQ(),sc=visScr(f);mut(set=>{
   else if(k==="nosens")ps.forEach(p=>{if(SEN[p])set.delete(p)});
   else if(k[0]==="@"){const src=ROLES[+k.slice(1)].set;ps.forEach(p=>src.has(p)?set.add(p):set.delete(p))}})})});
  const nm={all:"حُددت كل الصلاحيات",none:"أُلغيت كل الصلاحيات",view:"صارت عرضاً فقط",work:"صارت عرضاً وإضافة وتعديلاً",nodel:"أُزيل الحذف",nosens:"أُزيلت الصلاحيات الحساسة"};
- U.flash=(k[0]==="@"?`نُسخ من «${esc(ROLES[+k.slice(1)].name)}»`:nm[k])+` في ${f?"نتائج البحث":U.d<0?"كل الصلاحيات":DEPTS[U.d].n} · «تراجع خطوة» يعيدها`;paint()};
+ U.qmenu=false;U.flash=(k[0]==="@"?`نُسخ من «${esc(ROLES[+k.slice(1)].name)}»`:nm[k])+` في ${f?"نتائج البحث":U.d<0?"كل الصلاحيات":DEPTS[U.d].n} · «تراجع خطوة» يعيدها`;paint()};
 if(!window.__prl){window.__prl=1;
- document.addEventListener("click",e=>{const root=e.target.closest&&e.target.closest("#prl");if(!root)return;const c=s=>e.target.closest(s);let b;
+ document.addEventListener("click",e=>{const root=e.target.closest&&e.target.closest("#prl");if(!root)return;const c=s=>e.target.closest(s);let b,cl=0;
+  if(U.rmenu&&!c(".pr-rsw")){U.rmenu=false;cl=1}if(U.qmenu&&!c(".pr-qm")){U.qmenu=false;cl=1}if(U.amenu&&!c(".pr-am")){U.amenu=false;cl=1}else if(U.amenu&&c(".pr-amenu button")){U.amenu=false;const m=root.querySelector(".pr-amenu");if(m)setTimeout(()=>m.remove(),0)}
   if(b=c("[data-pr-ask]")){const a=U.ask.b[+b.dataset.prAsk][3];U.ask=null;a();paint();return}
   else if(c("[data-pr-ov]")&&!c(".pr-ask")){U.ask=null;paint();return}
   else if(b=c("[data-pr-restore]")){const r=ROLES[+b.dataset.prRestore];r.del=0;logIt("restore",r.name);U.ask=null;U.r=+b.dataset.prRestore;U.mode="edit";U.flash=`استُرجع «${esc(r.name)}»`;paint();return}
-  if(b=c("[data-pr-role]")){const i=+b.dataset.prRole;if(i===U.r&&U.mode==="edit")return;guard(()=>{U.r=i;U.mode="edit";U.flash="";U.sel=null;U.hov=null;U.br=G});paint()}
-  else if(c("[data-pr-new]")){guard(()=>{U.mode="new";U.flash=""});paint()}
+  if(b=c("[data-pr-role]")){const i=+b.dataset.prRole;U.rmenu=false;if(i===U.r&&U.mode==="edit"){paint();return}guard(()=>{U.r=i;U.mode="edit";U.flash="";U.sel=null;U.hov=null;U.br=G});paint()}
+  else if(c("[data-pr-new]")){U.rmenu=false;guard(()=>{U.mode="new";U.flash=""});paint()}
   else if(c("[data-pr-trash]")){const d=ROLES.map((r,i)=>[r,i]).filter(x=>x[0].del);ask("الأدوار المحذوفة","<div class=\"pr-trl\">"+d.map(x=>`<div><span><b>${esc(x[0].name)}</b><small><span class="num">${fmt(x[0].base.size)}</span> صلاحية</small></span>${B("ghost sm","rotate-ccw","استرجاع",`data-pr-restore="${x[1]}"`)}</div>`).join("")+"</div>",[["إغلاق","ghost","",()=>{}]])}
   else if(c("[data-pr-dup]")){guard(()=>{const s=R();const r={id:"n"+Date.now(),name:"نسخة من "+s.name,users:0,real:0,prot:0,tpl:s.tpl,set:new Set(s.set),base:new Set(s.set),sets:{},bases:{},cb:G,cust:new Set(),hist:[],nm0:"نسخة من "+s.name};ROLES.push(r);U.r=ROLES.length-1;U.br=G;logIt("copy",s.name,{to:r.name,n:r.set.size});U.flash=`أُنشئ «${esc(r.name)}» — غيّر اسمه من الأعلى`});paint()}
   else if(c("[data-pr-exp]")){exportRole()}
@@ -11928,12 +11953,19 @@ if(!window.__prl){window.__prl=1;
    else ask(`حذف «${esc(r.name)}»؟`,"يُنقل إلى «المحذوفة» ويمكن استرجاعه في أي وقت.",[["حذف الدور","danger","trash-2",()=>{r.set=new Set(r.base);r.del=1;logIt("del",r.name);const n=live()[0];U.r=n?n[1]:0;U.br=G;U.flash=`حُذف «${esc(r.name)}» — تجده في «المحذوفة»`}],["إلغاء","ghost","",()=>{}]])}
   else if(c("[data-pr-brreset]")){const r=R(),br=U.br;ask(`إرجاع ${br} للصلاحيات العامة؟`,"تُحذف الصلاحيات الخاصة بهذا الفرع لهذا الدور، ويعود لاستخدام الصلاحيات العامة.",[["إرجاع","primary","rotate-ccw",()=>{r.cust.delete(br);delete r.sets[br];delete r.bases[br];const g=r.bases[G];r.base=new Set(g);r.set=new Set(g);r.hist=[];logIt("brreset",r.name);U.flash=`${br} يستخدم الآن الصلاحيات العامة`}],["إلغاء","ghost","",()=>{}]])}
   else if(c("[data-pr-reset]")){ask("إعادة البيانات الأصلية؟","تُمسح كل التعديلات والأدوار الجديدة والسجل المحفوظة في هذا المتصفح، وتعود الأدوار كما هي في ClickERP.",[["إعادة","danger","rotate-ccw",()=>{localStorage.removeItem(LS);window.__prlNoWarn=1;location.reload()}],["إلغاء","ghost","",()=>{}]])}
-  else if(b=c("[data-pr-d]")){U.d=+b.dataset.prD;U.q="";paint()}
-  else if(b=c("[data-pr-tab]")){U.tab=b.dataset.prTab;paint()}
+  else if(c("[data-pr-rmenu]")){U.rmenu=!U.rmenu;U.qmenu=U.amenu=false;paint()}
+  else if(c("[data-pr-amenu]")){U.amenu=!U.amenu;U.rmenu=U.qmenu=false;paint()}
+  else if(c("[data-pr-qmenu]")){U.qmenu=!U.qmenu;U.rmenu=U.amenu=false;paint()}
+  else if(c("[data-pr-sumt]")){U.sumOpen=!U.sumOpen;paint()}
+  else if(b=c("[data-pr-pane]")){const t=b.dataset.prPane;U.pane=!(U.pane&&U.tab===t);U.tab=t;paint()}
+  else if(c("[data-pr-pclose]")){U.pane=false;paint()}
+  else if(b=c("[data-pr-dtog]")){const d=DEPTS.find(x=>x.i===+b.dataset.prDtog);const o=dOpen(d);U.dopen[d.i]=!o;paint()}
+  else if(b=c("[data-pr-d]")){U.d=+b.dataset.prD;U.q="";paint();const t=document.querySelector("#prl .pr-tbl");if(t&&t.getBoundingClientRect().top<0)window.scrollTo({top:window.scrollY+t.getBoundingClientRect().top-64-(parseFloat(getComputedStyle(document.getElementById("prl")).getPropertyValue("--pr-stk"))||0)-8})}
+  else if(b=c("[data-pr-tab]")){U.tab=b.dataset.prTab;U.pane=true;paint()}
   else if(c("[data-pr-unpin]")){U.sel=null;paint()}
   else if(c("[data-pr-qx]")){U.q="";paint()}
   else if(b=c("[data-pr-show]")){U.show=b.dataset.prShow;paint()}
-  else if(c("[data-pr-oall]")){U.oall=!U.oall;visScr(matchQ()).forEach(o=>{U.open[o.k]=U.oall});paint()}
+  else if(c("[data-pr-oall]")){U.oall=!U.oall;visScr(matchQ()).forEach(o=>{U.open[o.k]=U.oall});U.dopen=U.dopen||{};DEPTS.forEach(d=>{U.dopen[d.i]=U.oall});paint()}
   else if(c("[data-pr-back]")){const r=R();if(r.hist&&r.hist.length){r.set=r.hist.pop();U.flash="";paint()}}
   else if(b=c("[data-pr-quick]")){quick(b.dataset.prQuick)}
   else if(b=c("[data-pr-open]")){const k=b.dataset.prOpen;U.open[k]=!U.open[k];U.sel=`s|${k}|9`;U.tab="info";paint()}
@@ -11954,11 +11986,13 @@ if(!window.__prl){window.__prl=1;
    else if(w==="copy"){const s=ROLES[U.copy];r={name:U.nm.trim()||"نسخة من "+s.name,users:0,set:new Set(s.set),tpl:s.tpl,scope:s.scope}}
    else r={name:U.nm.trim()||"دور جديد",users:0,set:new Set(),tpl:null,scope:"own"};
    Object.assign(r,{id:"n"+Date.now(),real:0,prot:0,base:new Set(r.set),hist:[],sets:{},bases:{},cb:G,cust:new Set(),nm0:r.name});ROLES.push(r);U.r=ROLES.length-1;U.mode="edit";U.nm="";U.q="";U.d=-1;U.show="all";U.br=G;
-   logIt("create",r.name,{n:r.set.size});U.flash=`أُنشئ «${esc(r.name)}» وحُفظ بـ<span class="num">${fmt(r.set.size)}</span> صلاحية. أي تعديل بعده يحتاج «حفظ الدور».`;paint()}});
+   logIt("create",r.name,{n:r.set.size});U.flash=`أُنشئ «${esc(r.name)}» وحُفظ بـ<span class="num">${fmt(r.set.size)}</span> صلاحية. أي تعديل بعده يحتاج «حفظ الدور».`;paint()}
+  else if(cl)paint()});
+ window.addEventListener("resize",()=>{if(document.getElementById("prl"))stk()});
  document.addEventListener("mouseover",e=>{const h=e.target.closest&&e.target.closest("#prl [data-pr-hv]");if(!h||U.sel||U.mode!=="edit")return;const v=h.dataset.prHv;if(v===U.hov)return;U.hov=v;paintInfo()});
  document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#prl"))return;
   if(t.matches("[data-pr-q]")){U.q=t.value;const pos=t.selectionStart;paint();const n=document.querySelector("#prl [data-pr-q]");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
-  else if(t.matches("[data-pr-name]")){R().name=t.value;document.querySelector("#prl [data-pr-roles]").innerHTML=rolesH();ico()}
+  else if(t.matches("[data-pr-name]")){R().name=t.value;const m=document.querySelector("#prl [data-pr-roles]");if(m){m.innerHTML=rolesH();ico()}}
   else if(t.matches("[data-pr-desc]"))U.desc=t.value;
   else if(t.matches("[data-pr-nm]"))U.nm=t.value});
  document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#prl"))return;
@@ -11970,14 +12004,17 @@ if(!window.__prl){window.__prl=1;
   if(t.matches&&t.matches("#prl [data-pr-desc]")&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){U.desc=t.value;U.sugg=parse(U.desc);paint();return}
   if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName||"")){const r=R();if(r.hist&&r.hist.length){e.preventDefault();r.set=r.hist.pop();paint()}}
   if(e.key==="Escape"&&U.ask){U.ask=null;paint();return}
-  if(e.key==="Escape"&&U.sel){U.sel=null;paint()}});
+  if(e.key==="Escape"&&(U.rmenu||U.qmenu||U.amenu)){U.rmenu=U.qmenu=U.amenu=false;paint();return}
+  if(e.key==="Escape"&&U.sel){U.sel=null;paint();return}
+  if(e.key==="Escape"&&U.pane){U.pane=false;paint()}});
  window.addEventListener("beforeunload",e=>{if(window.__prlNoWarn||!document.getElementById("prl"))return;if(ROLES.some(r=>!r.del&&dirty(r))){e.preventDefault();e.returnValue=""}})}
-S.setRoles=()=>{setTimeout(ico,0);return `<div id="prl">
- ${HEAD("الأدوار والصلاحيات",`كل صلاحيات ClickERP (<span class="num">${fmt(TOTAL)}</span>) في جدول واحد: لكل شاشة عرض وإضافة وتعديل وحذف. قف على أي مربع لترى اسم الصلاحية ووصفها، أو ابدأ من دور جاهز أو من وصف الدور بكلامك.`,B("ghost","history","سجل التغييرات",'data-pr-tab="log"')+B("primary","plus","دور جديد",'data-pr-new=""'),["setHome","الإعدادات"])}
+S.setRoles=()=>{setTimeout(()=>{ico();stk()},0);return `<div id="prl" class="${U.pane&&U.mode==="edit"?"pane-open":""}">
+ ${HEAD("الأدوار والصلاحيات",`كل صلاحيات ClickERP (<span class="num">${fmt(TOTAL)}</span>) في جدول واحد: لكل شاشة عرض وإضافة وتعديل وحذف. افتح «تفاصيل الصلاحيات» وقف على أي مربع لترى اسم الصلاحية ووصفها، أو ابدأ من دور جاهز أو من وصف الدور بكلامك.`,B("ghost","history","سجل التغييرات",'data-pr-tab="log"')+B("primary","plus","دور جديد",'data-pr-new=""'),["setHome","الإعدادات"])}
  ${window.CXH.TABS([["setUsers","users","المستخدمون",46],["setRoles","shield-check","الأدوار والصلاحيات",ROLES.length],["#trash","trash-2","المحذوفون",3],["setActivity","history","سجل النشاط"]],"setRoles")}
- <div class="pr-rstrip" data-pr-roles="">${rolesH()}</div>
  <div data-pr-askw="">${askH()}</div>
- <div class="pr-lay"><div class="pr-main" data-pr-main="">${U.mode==="new"?newH():editH()}</div><aside class="pr-side" data-pr-side="">${U.mode==="new"?newSideH():sideH()}</aside></div></div>`};
+ <div class="pr-main pr-main2" data-pr-main="">${U.mode==="new"?`<div class="pr-newl"><div>${newH()}</div>${newSideH()}</div>`:editH()}</div>
+ <aside class="pr-drawer${U.pane&&U.mode==="edit"?" open":""}" data-pr-side="" aria-label="لوحة الدور">${U.mode==="new"?"":sideH()}</aside>
+ <div class="pr-float" data-pr-float="" aria-live="polite">${floatH()}</div></div>`};
 Object.keys(S).forEach(k=>{screens[k]=S[k]});
 })();
 
