@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="design-version" content="v2.07">
+<title>حسابي — بوابة الوكيل · Click ERP</title>
+<link rel="stylesheet" href="../assets/clickerp.bundle.css">
+<link rel="stylesheet" href="assets/ag.css">
+</head>
+<body dir="rtl" data-page="account">
+<!-- Screen: account · agent.account.index (جديد v2.07)
+     حساب الوكيل مع مكتب الاستقدام: المستحق له والمسدد وما عليه والصافي، والدفعات مع Payment Advice، والمستحقات المفتوحة، والمطالبات عليه، وطلب مطابقة الرصيد (موافق / معترض بالفرق).
+     المبالغ بالريال، والمعادل بالدولار مرجعي بسعر 3.75. -->
+<main class="ag-content">
+
+  <div class="ag-page-header">
+    <div>
+      <h1 class="ag-page-title" data-en="My Account">حسابي</h1>
+      <p class="ag-page-desc" data-en="Your balance with the recruitment office: what is due to you, what was paid, and what is deducted.">رصيدك مع مكتب الاستقدام: المستحق لك، وما سُدد، وما يُخصم عليك.</p>
+    </div>
+    <div class="ag-page-actions"><button class="btn btn-ghost" data-ag-toast="بدأ تنزيل كشف الحساب" data-en="Statement PDF"><i data-lucide="file-text"></i>كشف الحساب PDF</button><button class="btn btn-ghost" data-ag-toast="بدأ تنزيل ملف Excel" data-en="Excel"><i data-lucide="file-spreadsheet"></i>Excel</button><button class="btn btn-ghost" onclick="window.print()" data-en="Print"><i data-lucide="printer"></i>طباعة</button></div>
+  </div>
+
+  <section class="ag-card ag-recon">
+    <div class="ag-recon-b"><span class="ag-card-icon"><i data-lucide="scale"></i></span><div><b data-en="Balance confirmation requested — as of 30 Nov 2026">مطلوب تأكيد الرصيد — بتاريخ 30 نوفمبر 2026</b><small data-en="Our records show 13,000.00 SAR due to you. Please confirm or tell us the difference.">رصيدك عندنا 13,000.00 ر.س مستحقة لك. أكّده أو اكتب لنا الفرق.</small></div></div>
+    <div class="ag-recon-a"><button class="btn btn-primary" data-ag-toast="تم تأكيد الرصيد — شكراً" data-en="Confirm balance"><i data-lucide="check"></i>أؤكد الرصيد</button><button class="btn btn-ghost" onclick="document.getElementById('agDispute').hidden=false" data-en="Report a difference"><i data-lucide="message-square-warning"></i>عندي فرق</button></div>
+    <div class="ag-recon-f" id="agDispute" hidden><div class="ag-field"><label data-en="Balance in your records (SAR)">الرصيد في سجلاتكم (ر.س)</label><div class="inp"><input class="num" dir="ltr" placeholder="0.00"></div></div><div class="ag-field is-grow"><label data-en="Reason">السبب</label><div class="inp"><input placeholder="مثال: الدفعة PAY-0034 لم تصلنا" data-en="e.g. Payment PAY-0034 not received"></div></div><button class="btn btn-primary" data-ag-toast="أُرسل اعتراضك لمكتب الاستقدام" data-en="Send">إرسال</button></div>
+  </section>
+
+  <div class="ag-grid-4">
+    <div class="ag-kpi"><span class="ag-kpi-label"><i data-lucide="file-text"></i><span data-en="Due to you">المستحق لك</span></span><b class="ag-kpi-value num">22,000.00</b><span class="ag-kpi-sub" data-en="5 contracts · ≈ $ 5,866.67">5 عقود · ≈ 5,866.67 $</span></div>
+    <div class="ag-kpi"><span class="ag-kpi-label"><i data-lucide="circle-check"></i><span data-en="Paid to you">سُدد لك</span></span><b class="ag-kpi-value num is-success">11,750.00</b><span class="ag-kpi-sub" data-en="Oct – Nov 2026 · incl. 1,500 offset">أكتوبر – نوفمبر · منها 1,500 مقاصة</span></div>
+    <div class="ag-kpi"><span class="ag-kpi-label"><i data-lucide="undo-2"></i><span data-en="Deductions">خصومات عليك</span></span><b class="ag-kpi-value num is-danger">9,000.00</b><span class="ag-kpi-sub" data-en="Escape · deportation · cancellation">هروب · ترحيل · إلغاء</span></div>
+    <div class="ag-kpi"><span class="ag-kpi-label"><i data-lucide="scale"></i><span data-en="Net balance">الصافي لك</span></span><b class="ag-kpi-value num">13,000.00</b><span class="ag-kpi-sub" data-en="≈ $ 3,466.67 · reference">≈ 3,466.67 $ · مرجعي</span></div>
+  </div>
+
+  <section class="ag-card ag-card--flush">
+    <div class="ag-card-head"><div class="ag-card-head-start"><span class="ag-card-icon"><i data-lucide="banknote"></i></span><div><h2 class="ag-card-title" data-en="Payments received">الدفعات المستلمة</h2></div></div></div>
+    <div class="ag-table-wrap"><table class="ag-table">
+      <thead><tr><th data-en="Payment #">رقم الدفعة</th><th data-en="Date">التاريخ</th><th data-en="Transfer ref.">رقم الحوالة</th><th data-en="Contracts">العقود</th><th data-en="Amount">المستحقات</th><th data-en="Offset">المقاصة</th><th data-en="Transferred">المحوَّل</th><th class="is-end"></th></tr></thead>
+      <tbody>
+        <tr><td class="num"><b>PAY-0034</b></td><td class="num">2026-11-20</td><td class="num">552190</td><td class="num">10118</td><td class="ag-money">2,000.00 <small>ر.س</small></td><td class="ag-money">—</td><td class="ag-money is-green">2,000.00 <small>ر.س</small></td><td class="is-end"><button class="btn btn-ghost sm" data-ag-toast="بدأ تنزيل Payment Advice" data-en="Payment advice"><i data-lucide="file-output"></i>Payment Advice</button></td></tr>
+        <tr><td class="num"><b>PAY-0031</b></td><td class="num">2026-10-28</td><td class="num">448812</td><td><span data-en="Opening + 10109">رصيد سابق + 10109</span></td><td class="ag-money">9,750.00 <small>ر.س</small></td><td class="ag-money is-red">1,500.00 <small>ر.س</small></td><td class="ag-money is-green">8,250.00 <small>ر.س</small></td><td class="is-end"><button class="btn btn-ghost sm" data-ag-toast="بدأ تنزيل Payment Advice" data-en="Payment advice"><i data-lucide="file-output"></i>Payment Advice</button></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <div class="ag-grid-2">
+    <section class="ag-card ag-card--flush">
+      <div class="ag-card-head"><div class="ag-card-head-start"><span class="ag-card-icon"><i data-lucide="hourglass"></i></span><div><h2 class="ag-card-title" data-en="Open dues to you">مستحقاتك المفتوحة</h2></div></div></div>
+      <div class="ag-table-wrap"><table class="ag-table">
+        <thead><tr><th data-en="Contract">العقد</th><th data-en="Worker">العاملة</th><th data-en="Due">المستحق</th><th data-en="Paid">سُدد</th><th data-en="Remaining">المتبقي</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><a href="contract.html">10109</a></td><td>Joy Ann Reyes<small class="num">P4410972</small></td><td class="ag-money">5,625.00 <small>ر.س</small></td><td class="ag-money is-green">3,750.00 <small>ر.س</small></td><td class="ag-money">1,875.00 <small>ر.س</small></td></tr>
+          <tr><td class="num"><a href="contract.html">10112</a></td><td>Riza Monteiro<small class="num">P7731205</small></td><td class="ag-money">5,625.00 <small>ر.س</small></td><td class="ag-money">0.00</td><td class="ag-money">5,625.00 <small>ر.س</small></td></tr>
+          <tr><td class="num"><a href="contract.html">10114</a></td><td>Analyn Cruz<small class="num">P8820417</small></td><td class="ag-money">5,625.00 <small>ر.س</small></td><td class="ag-money">0.00</td><td class="ag-money">5,625.00 <small>ر.س</small></td></tr>
+          <tr><td class="num"><a href="contract.html">10116</a></td><td>Jenalyn Batista<small class="num">P9013348</small></td><td class="ag-money">5,250.00 <small>ر.س</small></td><td class="ag-money">0.00</td><td class="ag-money">5,250.00 <small>ر.س</small></td></tr>
+          <tr><td class="num"><a href="contract.html">10118</a></td><td>Rosalie De Leon<small class="num">P9120556</small></td><td class="ag-money">5,625.00 <small>ر.س</small></td><td class="ag-money is-green">2,000.00 <small>ر.س</small></td><td class="ag-money">3,625.00 <small>ر.س</small></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="ag-card ag-card--flush">
+      <div class="ag-card-head"><div class="ag-card-head-start"><span class="ag-card-icon"><i data-lucide="undo-2"></i></span><div><h2 class="ag-card-title" data-en="Deductions on you">الخصومات عليك</h2></div></div></div>
+      <div class="ag-table-wrap"><table class="ag-table">
+        <thead><tr><th data-en="Contract">العقد</th><th data-en="Reason">السبب</th><th data-en="Amount">المبلغ</th><th data-en="Status">الحالة</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><a href="contract.html">10098</a></td><td><span data-en="Escape within warranty (41 days)">هروب خلال الضمان (41 يوماً)</span></td><td class="ag-money is-red">5,625.00 <small>ر.س</small></td><td><span class="ag-badge ag-badge--warning" data-en="Not deducted yet">لم يُخصم بعد</span></td></tr>
+          <tr><td class="num"><a href="contract.html">10101</a></td><td><span data-en="Deportation within warranty">ترحيل خلال الضمان</span></td><td class="ag-money is-red">3,000.00 <small>ر.س</small></td><td><span class="ag-badge ag-badge--info" data-en="1,500 deducted">خُصم 1,500</span></td></tr>
+          <tr><td class="num"><a href="contract.html">10105</a></td><td><span data-en="Cancelled after payment">إلغاء بعد السداد</span></td><td class="ag-money is-red">1,875.00 <small>ر.س</small></td><td><span class="ag-badge ag-badge--warning" data-en="Not deducted yet">لم يُخصم بعد</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="ag-card-foot"><span class="ag-help" data-en="Deductions are offset from the next transfer. Contact the office if you disagree with any item.">تُخصم من الحوالة القادمة بالمقاصة. إن اعترضت على بند تواصل مع المكتب من «الشكاوى».</span></div>
+    </section>
+  </div>
+
+</main>
+<script src="https://unpkg.com/lucide@0.451.0/dist/umd/lucide.min.js"></script>
+<script src="assets/ag.js"></script>
+</body>
+</html>

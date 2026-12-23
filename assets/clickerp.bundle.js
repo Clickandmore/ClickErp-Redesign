@@ -8469,8 +8469,8 @@ S.rcFinanceShow=()=>`
  <div class="rq-fsteps">
   <div class="rq-fstep"><div class="rq-fstep-h"><span class="rq-sn">١</span><b>الفاتورة</b>${TAG("g","صادرة")}</div>${FX([["رقم الفاتورة",'<a href="#" class="num">INV-2026-0412</a>'],["الإجمالي",M("17,250.00")],["منها الضريبة 15%",M("2,250.00")],["التاريخ",N("08 يوليو 2026")]])}<div class="rq-fstep-f">${B("ghost","eye","عرض الفاتورة")}</div></div>
   <div class="rq-fstep"><div class="rq-fstep-h"><span class="rq-sn">٢</span><b>تحصيل مساند</b>${TAG("g","محصَّل")}</div>${FX([["الصافي المحوَّل",M("17,020.00")],["العمولة",M("230.00")],["منها ضريبة",M("30.00")],["التحويل",'<a href="#" data-go="musanedTransfers" >تحويل #87 · 12 نوفمبر</a>']])}<div class="rq-fstep-f">${B("ghost","landmark","عرض التحويل",'data-go="musanedTransfers"')}</div></div>
-  <div class="rq-fstep cur"><div class="rq-fstep-h"><span class="rq-sn">٣</span><b>سداد الوكيل الخارجي</b>${TAG("n","متبقٍ")}</div>${FX([["فاتورة الوكيل",M("5,625.00")+` <small class="rq-dim">(1,500 $)</small>`],["المسدَّد",M("3,750.00")],["المتبقي",M("1,875.00"),"tot"]])}
-   <div class="rq-fstep-f"><div class="fgrid">${FLD("تاريخ الدفعة",INP("","2026-11-17",1,"date"))}${FLD("المبلغ",INP("","1,875.00",1))}${FLD("البنك المسدد",SEL(["مصرف الراجحي — 4410","البنك الأهلي — 0921","الصندوق الرئيسي"]),0,"",1)}</div>${B("primary","check","تسجيل الدفعة")}</div></div>
+  <div class="rq-fstep cur"><div class="rq-fstep-h"><span class="rq-sn">٣</span><b>سداد الوكيل الخارجي</b>${TAG("n","متبقٍ")}</div>${FX([["فاتورة الوكيل",M("5,625.00")+` <small class="rq-dim">(1,500 $)</small>`],["المسدَّد",M("3,750.00")+` <small class="rq-dim">دفعة واحدة</small>`],["المتبقي",M("1,875.00")+` <small class="rq-dim">منذ 33 يوماً</small>`,"tot"]])}
+   <div class="rq-fstep-f sp-ctf"><div class="sp-ctp"><small>دفعات الوكيل على هذا العقد</small><div class="sp-rc"><div><a href="#" data-go="supplierPayments" class="num"><b>PAY-0031</b></a><small>28 أكتوبر · الراجحي 4410 · حوالة 448812</small></div><div><b class="num">3,750.00</b> <small class="cur">ر.س</small><small>سند SND-2026-0418</small></div></div><div class="sp-rc"><div><b>على الوكيل لهذا العقد</b><small>لا مطالبات</small></div><div>${DIM("—")}</div></div><div class="sp-rc"><div><b>آخر مطابقة رصيد</b><small>31 أكتوبر · وافق الوكيل</small></div><div>${TAG("g","مطابق")}</div></div></div>${B("primary","hand-coins","سداد المتبقي من صفحة الوكيل",'data-go="supplierPayments"')}<small class="sp-ctn">تفتح صفحة دفعات الوكلاء على PLATINUM BROTHERS وهذا العقد محدد.</small></div></div>
  </div>
  <div class="grid-2">
   ${SEC("receipt","المستندات المالية للعقد",`<div class="rq-narrow">`+TBL(`<th>المستند</th><th>التاريخ</th><th class="r">المبلغ</th>`,
@@ -8688,28 +8688,52 @@ const SPO=[["PLATINUM BROTHERS","الفلبين",22000,9000,11750,13000,"20 نو
  ["SUPREME LINK","سريلانكا",16200,2700,8100,13500,"11 نوفمبر",0],
  ["STAR GLOBAL","الهند",5400,0,0,5400,"—",0],
  ["NAIROBI LINK","كينيا",4500,0,4500,4500,"03 نوفمبر",0]];
+/* بحث سريع: [عاملة، جواز، عقد، عميل، الوكيل، المستحق، المسدد، الدفعات] */
+const SPQ=[["جوي آن ريس","P4410972","0109","عبدالرحمن الزهراني","PLATINUM BROTHERS",5625,3750,"PAY-0031 · 28 أكتوبر · 3,750"],
+ ["ريزا مونتيرو","P7731205","0112","فهد القحطاني","PLATINUM BROTHERS",5625,0,""],
+ ["أنالين كروز","P8820417","0114","منيرة الدوسري","PLATINUM BROTHERS",5625,0,""],
+ ["جينالين باتيستا","P9013348","0116","تركي العنزي","PLATINUM BROTHERS",5250,0,""],
+ ["روزالي دي ليون","P9120556","0118","هيا الشمري","PLATINUM BROTHERS",5625,2000,"PAY-0034 · 20 نوفمبر · 2,000"],
+ ["ماريسول تان","P5502198","0108","سعود البقمي","PLATINUM BROTHERS",5625,5625,"PAY-0027 · 30 سبتمبر · 5,625"],
+ ["ميرسي أوتينو","KE2210934","0104","وعد الشهراني","NAIROBI LINK",4500,0,""],
+ ["نيلانثي سيلفا","N6610492","0111","ماجد الحربي","SUPREME LINK",5062.5,2531.25,"SL-0012 · 11 نوفمبر · 2,531.25"]];
+/* شهري: [شهر، المستحق، المسدد] */
+window.SPQ_DATA=SPQ;
+const SPMN=[["يونيو",11250,9000],["يوليو",16875,11250],["أغسطس",11250,16875],["سبتمبر",5625,11250],["أكتوبر",5625,8250],["نوفمبر",22125,2000]];
+const SPUSD=v=>`<small class="sp-usd">≈ <span class="num">${Number(v/3.75).toLocaleString("en-US",{maximumFractionDigits:2})}</span> $</small>`;
+const SPAGE=d=>d>60?TAG("r",`منذ ${d} يوماً`):d>30?TAG("a",`منذ ${d} يوماً`):`<small>منذ <span class="num">${d}</span> يوماً</small>`;
+const spDays={"0109":33,"0112":22,"0114":15,"0116":10,"0118":6};
 const spDueT=SPD.filter(r=>r[8]).reduce((s,r)=>s+r[6]-r[7],0), spChgT=SPC.filter(r=>r[8]).reduce((s,r)=>s+r[6]-r[7],0);
 const SPAMT=(cls,v,on)=>`<input class="num sp-amt ${cls}" dir="ltr" value="${on?SPF(v):"0.00"}" ${on?"":"disabled"}>`;
 const SPTAG=s=>{const [c,t]=s.split(":");return TAG(c,t)};
 let spRun=0;
 S.supplierPayments=()=>{spRun=0;return `
- ${HEAD("دفعات الوكلاء الخارجيين","اختر الوكيل، ثم حدّد العقود التي تسددها وما تخصمه مما عليه. تُسجَّل الدفعة مباشرة بسند صرف لكل عقد على مركز تكلفته — بدون تعميد.",B("ghost","printer","طباعة الكشف")+B("ghost","file-text","PDF")+B("ghost","file-spreadsheet","Excel"))}
+ ${HEAD("دفعات الوكلاء الخارجيين","اختر الوكيل، ثم حدّد العقود التي تسددها وما تخصمه مما عليه. تُسجَّل الدفعة مباشرة بسند صرف لكل عقد على مركز تكلفته — بدون تعميد.",B("ghost","scale","مطابقة الرصيد",'data-rq-open="spRecon"')+B("ghost","bell","التنبيهات <em class=\"sp-cnt num\">3</em>",'data-rq-open="spAlerts"')+B("ghost","printer","طباعة وتصدير",'data-rq-open="spPrint"')+B("ghost","file-spreadsheet","Excel"))}
  ${finTabs("supplierPayments")}
  <div class="card sp-agent">
   <div class="sp-pick">${FB("الوكيل الخارجي",`<div class="inp sp-sel">${X("building-2")}<select><option>PLATINUM BROTHERS — الفلبين</option><option>SUPREME LINK — سريلانكا</option><option>STAR GLOBAL — الهند</option><option>NAIROBI LINK — كينيا</option></select></div>`,1)}${FB("الفترة من",INP("","2026-10-01",1,"date"))}${FB("إلى",INP("","2026-11-30",1,"date"))}${FB("الفرع",SEL(["كل الفروع","الفرع الرئيسي"]))}</div>
+  <div class="sp-qwrap"><div class="inp sp-q">${X("scan-search")}<input data-sp-q placeholder="كم سددنا عن عاملة؟ اكتب اسمها أو جوازها أو رقم العقد — يبحث في كل الوكلاء"></div><div class="sp-qres" data-sp-qres hidden></div></div>
   <div class="sp-meta"><span>${X("hash")}حساب الوكيل <b class="num">2110-07</b></span><span>${X("file-text")}<b class="num">5</b> عقود عليها متبقٍ</span><span>${X("triangle-alert")}<b class="num">3</b> مطالبات على الوكيل</span><span>${X("phone")}<b class="num" dir="ltr">+63 917 000 1122</b></span><a href="#" data-go="agentShow">${X("external-link")}ملف الوكيل</a></div>
  </div>
  <div class="statgrid six sp-stats">${STAT("n","file-text","إجمالي المستحق للوكيل",`33,750 <small class="cur">ر.س</small>`)+STAT("g","circle-check","المسدَّد له",`11,750 <small class="cur">ر.س</small><small class="sp-sub">منها 1,500 مقاصة</small>`)+STAT("a","hourglass","المتبقي له",`22,000 <small class="cur">ر.س</small><small class="sp-sub">على 5 عقود</small>`)+STAT("r","undo-2","على الوكيل",`9,000 <small class="cur">ر.س</small><small class="sp-sub">هروب · ترحيل · مرتجع</small>`)+STAT("n","scale","صافي المستحق للسداد",`13,000 <small class="cur">ر.س</small><small class="sp-sub">المتبقي له − ما عليه</small>`)+STAT("g","calendar-check","آخر دفعة",`2,000 <small class="cur">ر.س</small><small class="sp-sub">20 نوفمبر · PAY-0034</small>`)}</div>
- ${RTABS("sp",[["pay","hand-coins","سداد دفعة"],["led","book-open","كشف الحساب",SPL.length],["bat","layers","الدفعات السابقة",SPB.length],["off","building-2","كل الوكلاء",SPO.length]],"pay")}
+ ${RTABS("sp",[["pay","hand-coins","سداد دفعة"],["led","book-open","كشف الحساب",SPL.length],["bat","layers","الدفعات السابقة",SPB.length],["ana","chart-column","التحليل والأعمار"],["off","building-2","كل الوكلاء",SPO.length]],"pay")}
 
  ${PANE("sp","pay",1,`
+ <div class="sp-types">${[["pay","hand-coins","سداد للوكيل","حوالة تسدد عقوداً، ويُخصم منها ما على الوكيل","n"],["due","circle-plus","مستحق إضافي للوكيل","له · دائن — رسوم إضافية أو فرق تكلفة","g"],["chg","circle-minus","خصم على الوكيل","عليه · مدين — مصاريف إضافية أو غرامة أو تعويض","r"]].map((t,i)=>`<button class="sp-type ${t[4]}${i?"":" on"}" data-sp-type="${t[0]}"><span class="sci ${t[4]}">${X(t[1])}</span><span><b>${t[2]}</b><small>${t[3]}</small></span></button>`).join("")}</div>
+ <div data-sp-tp="pay">
+ <div class="sp-alerts">
+  <div class="sp-al a">${X("clock-alert")}<span><b>مستحق متأخر أكثر من 30 يوماً</b><small><span class="num">CN-2026-0109</span> · منذ 33 يوماً · 1,875.00 ر.س</small></span></div>
+  <div class="sp-al r">${X("hourglass")}<span><b>مطالبة لم تُخصم منذ 40 يوماً</b><small>ترحيل <span class="num">0101</span> · متبقٍ 1,500.00 ر.س</small></span></div>
+  <div class="sp-al n">${X("scale")}<span><b>آخر مطابقة رصيد: 31 أكتوبر</b><small>وافق الوكيل · المطابقة القادمة 30 نوفمبر</small></span></div>
+  <button class="btn btn-ghost sm" data-rq-open="spAlerts">${X("settings-2")}إعدادات التنبيهات</button>
+ </div>
  ${NEXT("","info",`<b>عقدان لهذا الوكيل لهما إرسالية بلا فاتورة مورد مثبتة</b> (<span class="num">CN-2026-0120 · 0121</span>) — لا يظهران هنا قبل إثبات فاتورة المورد عليهما.`,B("ghost","send","فواتير الموردين",'data-go="dispatches"'))}
  <div class="sp-grid">
   <div class="sp-main">
    <div class="card flush sp-card">
     <div class="sp-h">${X("arrow-down-left")}<b>المستحق للوكيل</b><small>فواتير الوكيل المثبتة على العقود وعليها متبقٍ</small><span class="sp-hr"><span class="cx-seg2 sm4 sp-mode"><button class="on" data-sp-mode="manual">توزيع يدوي</button><button data-sp-mode="auto">تلقائي من الأقدم</button></span></span></div>
     ${TBL(`<th style="width:40px"><input type="checkbox" data-sp-all="due"></th><th>العقد</th><th>العميل / العاملة</th><th>فاتورة الوكيل</th><th class="r">المستحق</th><th class="r">المتبقي</th><th class="r">مبلغ السداد</th>`,
-    SPD.map(r=>{const rem=r[6]-r[7];return `<tr data-sp-row="due" data-rem="${rem}" class="${r[8]?"sp-on":""}"><td><input type="checkbox" data-sp-c="due" ${r[8]?"checked":""}></td><td>${CN(r[0])}</td><td><b>${r[1]}</b><small>${r[2]} · <span class="num">${r[3]}</span></small></td><td>${r[4]}<small>${r[5]}</small></td><td class="r">${M(SPF(r[6]))}${r[7]?`<small>مسدَّد <span class="num">${SPF(r[7])}</span></small>`:""}</td><td class="r"><b>${M(SPF(rem))}</b>${r[7]?`<small>${TAG("a","مسدَّد جزئياً")}</small>`:""}</td><td class="r">${SPAMT("",rem,r[8])}<small class="sp-err" hidden>أكبر من المتبقي</small></td></tr>`}).join(""),
+    SPD.map(r=>{const rem=r[6]-r[7];return `<tr data-sp-row="due" data-rem="${rem}" class="${r[8]?"sp-on":""}"><td><input type="checkbox" data-sp-c="due" ${r[8]?"checked":""}></td><td>${CN(r[0])}</td><td><b>${r[1]}</b><small>${r[2]} · <span class="num">${r[3]}</span></small></td><td>${r[4]}<small>${r[5]}</small>${SPAGE(spDays[r[0]])}</td><td class="r">${M(SPF(r[6]))}${r[7]?`<small>مسدَّد <span class="num">${SPF(r[7])}</span></small>`:""}</td><td class="r"><b>${M(SPF(rem))}</b>${SPUSD(rem)}${r[7]?`<small>${TAG("a","مسدَّد جزئياً")}</small>`:""}</td><td class="r">${SPAMT("",rem,r[8])}<small class="sp-err" hidden>أكبر من المتبقي</small></td></tr>`}).join(""),
     `<td colspan="5">المحدد <span class="num" data-sp-t="ndue">3</span> من ${SPD.length} عقود</td><td class="r">${M("22,000.00")}</td><td class="r"><b>${M(SPF(spDueT)).replace('class="num"','class="num" data-sp-t="due"')}</b></td>`)}
    </div>
    <div class="card flush sp-card">
@@ -8724,51 +8748,119 @@ S.supplierPayments=()=>{spRun=0;return `
    <div class="sp-sum">
     <div><span>المستحقات المحددة</span><b>${M(SPF(spDueT)).replace('class="num"','class="num" data-sp-t="due2"')}</b></div>
     <div class="neg"><span>يُخصم مما على الوكيل</span><b>− ${M(SPF(spChgT)).replace('class="num"','class="num" data-sp-t="chg2"')}</b></div>
-    <div class="tot"><span>صافي الحوالة</span><b>${M(SPF(spDueT-spChgT)).replace('class="num"','class="num" data-sp-t="net"')}</b></div>
+    <div class="tot"><span>صافي الحوالة</span><b>${M(SPF(spDueT-spChgT)).replace('class="num"','class="num" data-sp-t="net"')}<small class="sp-usd">≈ <span class="num" data-sp-t="usd">2,000</span> $ · مرجعي بسعر 3.75</small></b></div>
    </div>
    <div class="sp-warn" data-sp-warn hidden>${X("circle-alert")}<span>الخصم أكبر من المستحقات المحددة — حدّد عقوداً أكثر أو خفّض الخصم. لا تُسجَّل دفعة مقدمة للوكيل.</span></div>
    <div class="fgrid one sp-form">
     ${FLD("مبلغ الحوالة",`<input class="num" dir="ltr" data-sp-transfer value="${SPF(spDueT-spChgT)}" readonly>`,1,`<span data-sp-hint>يُحسب من التوزيع اليدوي. اختر «تلقائي من الأقدم» لتكتب المبلغ ويتوزع بنفسه.</span>`)}
     ${FLD("تاريخ الدفعة",INP("","2026-11-24",1),1)}
     ${FLD("من حساب",SEL(["مصرف الراجحي — 4410","البنك الأهلي — 0921","الصندوق الرئيسي"]),1)}
-    ${FLD("رقم الحوالة / المرجع",INP("مثال: 553018","",1),1,"يتكرر على سندات الصرف كلها")}
+    ${FLD("رقم الحوالة / المرجع",`<input dir="ltr" placeholder="مثال: 553018" data-sp-ref>`,1,"يتكرر على سندات الصرف كلها")}<div class="sp-warn" data-sp-refwarn hidden>${X("copy-x")}<span></span></div>
     ${FLD("ملاحظات",`<textarea rows="2" placeholder="اختياري"></textarea>`)}
    </div>
-   <div class="sp-files"><label class="sp-file">${X("upload-cloud")}<span><b>إيصال التحويل</b><small>PDF أو صورة · حتى 5MB</small></span><i class="rq">*</i></label><label class="sp-file">${X("file-plus")}<span><b>فاتورة الوكيل</b><small>اختياري</small></span></label></div>
+   <div class="sp-files"><label class="sp-file">${X("upload-cloud")}<span><b>إيصال التحويل</b><small>PDF أو صورة · حتى 5MB</small></span><i class="rq">*</i></label><label class="sp-file">${X("file-plus")}<span><b>فاتورة الوكيل</b><small>PDF أو صورة · حتى 5MB</small></span><i class="rq">*</i></label></div>
    <div class="sp-act">${B("primary","check","مراجعة وتسجيل الدفعة",'data-rq-open="spReview" data-sp-review')}</div>
    <p class="sp-foot">${X("shield-check")}يُنشأ سند صرف لكل عقد (مدين حساب الوكيل · دائن البنك) على مركز تكلفة العقد، وتُربط المقاصة بالعقود بدون قيد جديد.</p>
   </aside>
- </div>`)}
+ </div></div>
+ ${["due","chg"].map(k=>{const due=k==="due";return `<div data-sp-tp="${k}" hidden><div class="sp-grid">
+  <div class="card flush sp-card">
+   <div class="sp-h ${due?"":"red"}">${X(due?"circle-plus":"circle-minus")}<b>${due?"مستحق إضافي للوكيل":"خصم على الوكيل"}</b><small>${due?"يزيد ما للوكيل، ويظهر في «المستحق للوكيل» ليُسدَّد مع الدفعات":"يزيد ما على الوكيل، ويظهر في «على الوكيل» ليُخصم من الحوالة القادمة بالمقاصة"}</small></div>
+   <div class="fgrid sp-mform">
+    ${FLD("البند",SEL(due?["رسوم إضافية على العقد","فرق تكلفة العاملة","رسوم تأشيرة أو فحص دفعها الوكيل","أخرى"]:["مصاريف إضافية (تذكرة · فحص · إقامة)","غرامة تأخير الوصول","تعويض للعميل بسبب الوكيل","تكلفة استبدال عاملة","أخرى"]),1)}
+    ${FLD("المبلغ",`<input class="num" dir="ltr" placeholder="0.00" data-sp-mamt="${k}">`,1,"بالريال")}
+    ${FLD("تاريخ الحركة",INP("","2026-11-24",1),1)}
+    ${FLD("ربط بعقد",SEL(["بدون ربط — على حساب الوكيل","CN-2026-0109 · جوي آن ريس","CN-2026-0112 · ريزا مونتيرو","CN-2026-0114 · أنالين كروز","CN-2026-0116 · جينالين باتيستا","CN-2026-0118 · روزالي دي ليون"]),0,"اختياري — يأخذ مركز تكلفة العقد")}
+    ${FLD("الحساب المقابل",SEL(due?["5120 · تكاليف استقدام إضافية","5130 · رسوم حكومية","5190 · مصروفات أخرى"]:["4180 · مستردات من الوكلاء","5120 · تكاليف استقدام إضافية (تخفيض)","4190 · إيرادات أخرى"]),1)}
+    ${FLD("رقم مرجع",INP("مثال: INV-2026-118","",1))}
+    <div class="fld wide"><label>الوصف <i class="rq">*</i></label><textarea rows="3" placeholder="${due?"مثال: رسوم فحص طبي إضافي دفعها الوكيل للعاملة ريزا مونتيرو":"مثال: تذكرة بديلة بعد تأخر الوكيل في تسليم الجواز"}"></textarea></div>
+   </div>
+   <div class="sp-files sp-mfiles"><label class="sp-file">${X("file-plus")}<span><b>الفاتورة</b><small>PDF أو صورة · حتى 5MB</small></span><i class="rq">*</i></label><label class="sp-file">${X("paperclip")}<span><b>مستند داعم</b><small>اختياري · مراسلة أو إيصال</small></span></label></div>
+  </div>
+  <aside class="card sp-side">
+   <div class="sp-h">${X("scale")}<b>أثر الحركة</b></div>
+   <div class="sp-sum">
+    <div><span>صافي المستحق للوكيل الآن</span><b>${M("13,000.00")}</b></div>
+    <div class="${due?"":"neg"}"><span>${due?"يُضاف له":"يُضاف عليه"}</span><b>${due?"+":"−"} ${M("0.00").replace('class="num"',`class="num" data-sp-mt="${k}"`)}</b></div>
+    <div class="tot"><span>بعد الحركة</span><b>${M("13,000.00").replace('class="num"',`class="num" data-sp-ma="${k}"`)}</b></div>
+   </div>
+   <div class="rq-pad sp-note"><p>${X("book-open")}<span><b>القيد:</b> ${due?"مدين الحساب المقابل · دائن حساب الوكيل <span class=\"num\">2110-07</span>":"مدين حساب الوكيل <span class=\"num\">2110-07</span> · دائن الحساب المقابل"}، على مركز تكلفة العقد إن رُبط بعقد.</span></p><p>${X(due?"hand-coins":"git-merge")}<span>${due?"يظهر في جدول «المستحق للوكيل» ويُسدَّد مع أي دفعة.":"يظهر في جدول «على الوكيل» ويُخصم من أي حوالة قادمة بالمقاصة."}</span></p><p>${X("undo-2")}<span>تُلغى الحركة من كشف الحساب بسبب إلزامي ما دامت لم تُسدَّد أو تُخصم.</span></p></div>
+   <div class="sp-act" style="padding-bottom:16px">${B(due?"primary":"red","check","تسجيل الحركة")}</div>
+  </aside>
+ </div></div>`}).join("")}`)}
 
  ${PANE("sp","led",0,`
- <div class="fbar">${SRCH("بحث بالعقد أو العاملة أو الجواز أو رقم الحوالة")}${FB("النوع",SEL(["الكل","فواتير الوكيل (له)","الدفعات","المطالبات على الوكيل"]))}${FB("حالة السداد",SEL(["الكل","غير مسدَّد","مسدَّد جزئياً","مسدَّد"]))}</div>
+ <div class="fbar">${SRCH("بحث بالعقد أو العاملة أو الجواز أو رقم الحوالة")}${FB("النوع",SEL(["الكل","فواتير الوكيل (له)","مستحق إضافي للوكيل (له)","الدفعات","المطالبات على الوكيل","خصم يدوي على الوكيل"]))}${FB("حالة السداد",SEL(["الكل","غير مسدَّد","مسدَّد جزئياً","مسدَّد"]))}<span class="sp-exp">${B("ghost","printer","طباعة",'data-rq-open="spPrint"')}${B("ghost","file-text","PDF",'data-rq-open="spPrint"')}${B("ghost","file-spreadsheet","Excel")}</span></div>
  <div class="card flush">${TBL(`<th>التاريخ</th><th>البند</th><th>العميل / العاملة</th><th>العقد / المرجع</th><th class="r">له (دائن)</th><th class="r">عليه (مدين)</th><th class="r">الرصيد</th><th>الحالة</th><th>المرفقات</th><th>بواسطة</th>`,
  SPL.map(r=>{spRun+=r[5]-r[6];const ic={open:"flag",due:"arrow-down-left",pay:"banknote",chg:"arrow-up-right"}[r[1]];return `<tr class="sp-l-${r[1]}"><td class="num">${r[0]}</td><td class="sp-item"><span class="sp-ic ${r[1]}">${X(ic)}</span><div><b>${r[2]}</b><small>${r[7]}</small></div></td><td>${r[3]}</td><td>${r[4].startsWith("CN")?CN(r[4].slice(8)):r[1]==="pay"?`<a href="#" data-rq-open="spBatch" class="num">${r[4]}</a>`:r[4]}</td><td class="r">${r[5]?M(SPF(r[5])):DIM("—")}</td><td class="r">${r[6]?M(SPF(r[6]),"sp-neg"):DIM("—")}</td><td class="r"><b>${M(SPF(spRun))}</b></td><td>${SPTAG(r[8])}</td><td>${r[10]?`<span class="rq-btns">${r[10]>1?`<button class="icon-btn pri" title="إيصال التحويل">${X("receipt")}</button><button class="icon-btn pri" title="فاتورة الوكيل">${X("file-text")}</button>`:`<button class="icon-btn pri" title="المرفق">${X("paperclip")}</button>`}</span>`:DIM("—")}</td><td>${r[9]}</td></tr>`}).join(""),
  `<td colspan="4">رصيد آخر المدة · 30 نوفمبر</td><td class="r">${M("33,750.00")}</td><td class="r">${M("20,750.00")}</td><td class="r"><b>${M("13,000.00")}</b></td><td colspan="3">مستحق للوكيل</td>`)}</div>`)}
 
  ${PANE("sp","bat",0,`
+ <div class="fbar">${SRCH("رقم الدفعة أو الحوالة أو العقد")}${FB("الحالة",SEL(["الكل","مسجّلة","ملغاة"]))}${FB("من حساب",SEL(["كل الحسابات","مصرف الراجحي — 4410","البنك الأهلي — 0921","الصندوق الرئيسي"]))}<span class="sp-exp">${B("ghost","printer","طباعة",'data-rq-open="spPrint"')}${B("ghost","file-text","PDF",'data-rq-open="spPrint"')}${B("ghost","file-spreadsheet","Excel")}</span></div>
  <div class="card flush">${TBL(`<th>الدفعة</th><th>التاريخ</th><th>من حساب</th><th>رقم الحوالة</th><th class="r">البنود</th><th class="r">المستحقات</th><th class="r">المقاصة</th><th class="r">صافي الحوالة</th><th>الحالة</th><th>بواسطة</th><th class="act"></th>`,
- SPB.map(r=>`<tr data-rq-open="spBatch" class="${r[8]==="cancelled"?"sp-x":""}"><td><b class="num">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="r num">${r[4]}</td><td class="r">${M(SPF(r[5]))}</td><td class="r">${r[6]?M(SPF(r[6])):DIM("—")}</td><td class="r"><b>${M(SPF(r[7]))}</b></td><td>${r[8]==="posted"?TAG("g","مسجّلة"):TAG("r","ملغاة")+`<small>رقم الحوالة خاطئ</small>`}</td><td>${r[9]}</td><td class="act" data-rq-stop>${ACTS([["eye","عرض",'data-rq-open="spBatch"'],["printer","طباعة"]].concat(r[8]==="posted"?[["ban","إلغاء الدفعة",'data-rq-open="spCancel"']]:[]))}</td></tr>`).join(""))}${PAGER("عرض 3 من 3 دفعات")}</div>`)}
+ SPB.map(r=>`<tr data-rq-open="spBatch" class="${r[8]==="cancelled"?"sp-x":""}"><td><b class="num">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="r num">${r[4]}</td><td class="r">${M(SPF(r[5]))}</td><td class="r">${r[6]?M(SPF(r[6])):DIM("—")}</td><td class="r"><b>${M(SPF(r[7]))}</b></td><td>${r[8]==="posted"?TAG("g","مسجّلة"):TAG("r","ملغاة")+`<small>رقم الحوالة خاطئ</small>`}</td><td>${r[9]}</td><td class="act" data-rq-stop>${ACTS([["eye","عرض",'data-rq-open="spBatch"'],["file-output","Payment Advice",'data-rq-open="spAdvice"'],["printer","طباعة",'data-rq-open="spPrint"']].concat(r[8]==="posted"?[["ban","إلغاء الدفعة",'data-rq-open="spCancel"']]:[]))}</td></tr>`).join(""))}${PAGER("عرض 3 من 3 دفعات")}</div>`)}
+
+ ${PANE("sp","ana",0,`
+ <div class="fbar">${FB("الفترة",`<div class="cx-seg2 sm4 rq-seg" style="margin:0"><button>3 أشهر</button><button class="on">6 أشهر</button><button>هذه السنة</button></div>`)}${FB("الوكيل",SEL(["PLATINUM BROTHERS","كل الوكلاء"]))}<span class="sp-exp">${B("ghost","printer","طباعة",'data-rq-open="spPrint"')}${B("ghost","file-text","PDF",'data-rq-open="spPrint"')}${B("ghost","file-spreadsheet","Excel")}</span></div>
+ <div class="sp-ana">
+  <div class="card flush sp-card"><div class="sp-h">${X("chart-column")}<b>كم سددنا للوكيل كل شهر</b><small>مقارنة بما استحق له في نفس الشهر</small><span class="sp-hr sp-leg"><i class="d"></i>استحق له<i class="p"></i>سددنا</span></div>
+   <div class="sp-chart">${SPMN.map(m=>`<div class="sp-col"><div class="sp-bars"><i class="d" style="height:${Math.round(m[1]/22125*100)}%" title="استحق ${SPF(m[1])}"></i><i class="p" style="height:${Math.round(m[2]/22125*100)}%" title="سددنا ${SPF(m[2])}"></i></div><b class="num">${(m[2]/1000).toFixed(1)}k</b><small>${m[0]}</small></div>`).join("")}</div>
+   <div class="sp-kpis"><div><span>سددنا خلال 6 أشهر</span><b>${M("58,625.00")}</b></div><div><span>متوسط الدفعة</span><b>${M("7,328.13")}</b></div><div><span>متوسط أيام السداد</span><b class="num">18 يوماً</b></div><div><span>عدد الدفعات</span><b class="num">8</b></div></div>
+  </div>
+  <div class="card flush sp-card"><div class="sp-h">${X("hourglass")}<b>أعمار المستحقات</b><small>كم مضى على فاتورة الوكيل دون سداد</small></div>
+   <div class="sp-aging">${[["0–30 يوماً",20125,"g","4 عقود"],["31–60 يوماً",1875,"a","عقد 0109"],["61–90 يوماً",0,"r","—"],["أكثر من 90",0,"r","—"]].map(a=>`<div class="sp-ag ${a[2]}"><span>${a[0]}</span><b>${M(SPF(a[1]))}</b><i style="width:${Math.round(a[1]/22000*100)}%"></i><small>${a[3]}</small></div>`).join("")}</div>
+   <div class="sp-h red" style="border-top:1px solid var(--line)">${X("undo-2")}<b>أعمار ما على الوكيل</b><small>مطالبات لم تُخصم بعد</small></div>
+   <div class="sp-aging">${[["0–30 يوماً",7500,"g","هروب 0098 · مرتجع 0105"],["31–60 يوماً",1500,"a","ترحيل 0101"],["61–90 يوماً",0,"r","—"],["أكثر من 90",0,"r","—"]].map(a=>`<div class="sp-ag ${a[2]}"><span>${a[0]}</span><b>${M(SPF(a[1]))}</b><i style="width:${Math.round(a[1]/9000*100)}%"></i><small>${a[3]}</small></div>`).join("")}</div>
+  </div>
+ </div>`)}
 
  ${PANE("sp","off",0,`
- <div class="fbar">${SRCH("اسم الوكيل")}${FB("الدولة",SEL(["الكل","الفلبين","سريلانكا","الهند","كينيا"]))}${FB("الرصيد",SEL(["الكل","عليه صافٍ مستحق","بدون رصيد"]))}</div>
- <div class="card flush">${TBL(`<th>الوكيل</th><th>الدولة</th><th class="r">المتبقي له</th><th class="r">على الوكيل</th><th class="r">المسدَّد</th><th class="r">صافي المستحق</th><th>آخر دفعة</th><th class="act"></th>`,
- SPO.map(r=>`<tr class="${r[7]?"sp-on":""}"><td><b>${r[0]}</b>${r[7]?`<small>المعروض الآن</small>`:""}</td><td>${r[1]}</td><td class="r">${M(SPF(r[2]))}</td><td class="r">${r[3]?M(SPF(r[3]),"sp-neg"):DIM("—")}</td><td class="r">${M(SPF(r[4]))}</td><td class="r"><b>${M(SPF(r[5]))}</b></td><td>${r[6]}</td><td class="act">${B("ghost","arrow-left","فتح",'data-rq-tab="sp:pay"')}</td></tr>`).join(""),
- `<td colspan="2">الإجمالي · 4 وكلاء</td><td class="r">${M("48,100.00")}</td><td class="r">${M("11,700.00")}</td><td class="r">${M("24,350.00")}</td><td class="r"><b>${M("36,400.00")}</b></td><td colspan="2"></td>`)}</div>`)}
+ <div class="fbar">${SRCH("اسم الوكيل")}${FB("الدولة",SEL(["الكل","الفلبين","سريلانكا","الهند","كينيا"]))}${FB("الرصيد",SEL(["الكل","عليه صافٍ مستحق","متأخر أكثر من 60 يوماً","بدون رصيد"]))}<span class="sp-exp">${B("ghost","printer","طباعة",'data-rq-open="spPrint"')}${B("ghost","file-text","PDF",'data-rq-open="spPrint"')}${B("ghost","file-spreadsheet","Excel")}</span></div>
+ <div class="card flush">${TBL(`<th>الوكيل</th><th>الدولة</th><th class="r">المتبقي له</th><th class="r">على الوكيل</th><th class="r">صافي المستحق</th><th class="r">0–30 يوماً</th><th class="r">31–60</th><th class="r">+60</th><th>آخر دفعة</th><th>مطابقة الرصيد</th><th class="act"></th>`,
+ SPO.map((r,i)=>{const ag=[[20125,1875,0],[8100,5400,2700],[5400,0,0],[0,0,4500]][i],rc=[["g","وافق · 31 أكتوبر"],["a","معترض · فرق 1,250"],["n","أُرسلت · بانتظار الرد"],["","لم تُرسل"]][i];return `<tr class="${r[7]?"sp-on":""}"><td><b>${r[0]}</b>${r[7]?`<small>المعروض الآن</small>`:""}</td><td>${r[1]}</td><td class="r">${M(SPF(r[2]))}</td><td class="r">${r[3]?M(SPF(r[3]),"sp-neg"):DIM("—")}</td><td class="r"><b>${M(SPF(r[5]))}</b></td><td class="r num sp-ink">${ag[0]?SPF(ag[0]):DIM("—")}</td><td class="r num ${ag[1]?"sp-am":""}">${ag[1]?SPF(ag[1]):DIM("—")}</td><td class="r num ${ag[2]?"sp-neg":""}">${ag[2]?SPF(ag[2]):DIM("—")}</td><td>${r[6]}</td><td>${rc[0]?TAG(rc[0],rc[1]):DIM(rc[1])}</td><td class="act">${B("ghost","arrow-left","فتح",'data-rq-tab="sp:pay"')}</td></tr>`}).join(""),
+ `<td colspan="2">الإجمالي · 4 وكلاء</td><td class="r">${M("48,100.00")}</td><td class="r">${M("11,700.00")}</td><td class="r"><b>${M("36,400.00")}</b></td><td class="r num sp-ink">33,625.00</td><td class="r num sp-ink">7,275.00</td><td class="r num sp-ink">7,200.00</td><td colspan="3"></td>`)}</div>`)}
 
  ${DR("spReview","مراجعة الدفعة قبل التسجيل","PLATINUM BROTHERS · مصرف الراجحي — 4410",
-  `<div data-sp-review-body></div>`+
+  `<div data-sp-review-body></div><div class="rq-box"><h4>${X("shield-check")}فحوصات قبل التسجيل</h4><div data-sp-checks></div></div>`+
   BOX("book-open","ما سيُسجَّل في المالية",`<div class="rq-pad sp-note"><p>${X("receipt")}<span><b>سند صرف لكل عقد</b> بمبلغه النقدي: مدين حساب الوكيل <span class="num">2110-07</span> · دائن البنك، على مركز تكلفة العقد ومربوط به، ورقم الحوالة نفسه على كل السندات.</span></p><p>${X("git-merge")}<span><b>المقاصة</b> لا تنشئ قيداً جديداً: المطالبة مثبتة على حساب الوكيل من يوم تسجيلها، والدفعة تربطها بالعقود المسددة فتظهر «مخصومة» في الكشف.</span></p><p>${X("undo-2")}<span>إلغاء الدفعة لاحقاً يحذف سنداتها ويعيد المطالبات «غير مخصومة».</span></p></div>`),
-  B("primary","check","تسجيل الدفعة")+B("ghost","","رجوع","data-rq-x"))}
+  B("primary","check","تسجيل الدفعة",'data-rq-open="spDone"')+B("ghost","","رجوع","data-rq-x"))}
+ ${DR("spDone","تم تسجيل الدفعة PAY-0035","24 نوفمبر · مصرف الراجحي — 4410",
+  `<div class="sp-done">${X("circle-check-big")}<b>سُجّلت الدفعة وأُنشئت سندات الصرف</b><small>أرسل للوكيل إشعار الدفعة ليعرف الحوالة عن أي عقود.</small></div>`+
+  BOX("send","إرسال إشعار الدفعة للوكيل",`<div class="rq-pad sp-send"><label><input type="checkbox" checked> بوابة الوكيل — يظهر في «حسابي»</label><label><input type="checkbox" checked> إيميل · <span class="num" dir="ltr">accounts@platinumbrothers.ph</span></label><label><input type="checkbox"> واتساب · <span class="num" dir="ltr">+63 917 000 1122</span></label><div class="cx-seg2 sm4 rq-seg" style="margin:4px 0 0"><button class="on">English</button><button>عربي</button><button>الاثنين</button></div></div>`),
+  B("primary","send","إرسال")+B("ghost","file-output","معاينة Payment Advice",'data-rq-open="spAdvice"')+B("ghost","printer","طباعة السندات")+B("ghost","","إغلاق","data-rq-x"))}
  ${DR("spBatch","دفعة PAY-0031","28 أكتوبر · مصرف الراجحي — 4410 · حوالة 448812 · سارة القحطاني",
   BOX("wallet","الإجمالي",FX([["المستحقات المسددة",M("9,750.00")],["المقاصة (ترحيل 0101)","− "+M("1,500.00")],["صافي الحوالة",M("8,250.00"),"tot"]]))+
   BOX("list","البنود",`<div class="sp-rls"><div class="sp-rl"><div><b>رصيد أول المدة</b><small>غير مربوط بعقد</small></div><div><span>يُسدَّد</span>${M("6,000.00")}</div><div><span>مقاصة</span>${M("1,500.00")}</div><div><span>سند صرف</span><b>${M("4,500.00")}</b><small class="num">SND-2026-0417</small></div></div><div class="sp-rl"><div><b class="num">CN-2026-0109</b><small>جوي آن ريس</small></div><div><span>يُسدَّد</span>${M("3,750.00")}</div><div><span>مقاصة</span>${DIM("—")}</div><div><span>سند صرف</span><b>${M("3,750.00")}</b><small class="num">SND-2026-0418</small></div></div></div>`)+
   BOX("paperclip","المرفقات",`<div class="rq-pad sp-att"><a href="#">${X("receipt")}إيصال التحويل.pdf</a><a href="#">${X("file-text")}فاتورة الوكيل OCT-26.pdf</a></div>`),
-  B("ghost","printer","طباعة")+B("ghost","ban","إلغاء الدفعة",'data-rq-open="spCancel"')+B("ghost","","إغلاق","data-rq-x"))}
+  BOX("send","إشعار الوكيل",`<div class="rq-pad sp-att"><span>${TAG("g","أُرسل")} بوابة الوكيل وإيميل · 28 أكتوبر 14:05</span><span>${TAG("n","قرأه الوكيل")} 28 أكتوبر 16:40</span></div>`),
+  B("ghost","file-output","Payment Advice",'data-rq-open="spAdvice"')+B("ghost","printer","طباعة",'data-rq-open="spPrint"')+B("ghost","ban","إلغاء الدفعة",'data-rq-open="spCancel"')+B("ghost","","إغلاق","data-rq-x"))}
  ${DR("spCancel","إلغاء دفعة","تُحذف سندات الصرف الخاصة بها وتعود المبالغ متبقية على العقود",
   NEXT("","triangle-alert","<b>لا يمكن التراجع عن الإلغاء.</b> المطالبات المخصومة في هذه الدفعة تعود «غير مخصومة».")+
   BOX("message-square","سبب الإلغاء",`<div class="fgrid one" style="padding:12px">${FLD("السبب",`<textarea rows="3" placeholder="مثال: رقم الحوالة خاطئ"></textarea>`,1)}</div>`),
-  B("danger","ban","إلغاء الدفعة")+B("ghost","","رجوع","data-rq-x"))}`};
+  B("red","ban","إلغاء الدفعة")+B("ghost","","رجوع","data-rq-x"))}
+ ${DR("spAdvice","Payment Advice — PAY-0031","إشعار دفعة بالإنجليزي يُرسل للوكيل مع الحوالة",
+  `<div class="sp-doc" dir="ltr"><div class="sp-doc-h"><div><b>PAYMENT ADVICE</b><small>Al Riyada Recruitment Office · Riyadh, KSA</small></div><div class="sp-doc-no"><span>No.</span><b>PAY-0031</b></div></div>
+   <div class="sp-doc-kv"><div><span>To</span><b>PLATINUM BROTHERS</b><small>Manila, Philippines</small></div><div><span>Date</span><b>28 Oct 2026</b></div><div><span>Bank / Ref.</span><b>Al Rajhi · 448812</b></div></div>
+   <table><thead><tr><th>Contract / Worker</th><th class="r">Amount</th><th class="r">Offset</th><th class="r">Paid</th></tr></thead><tbody>
+   <tr><td>Opening balance</td><td class="r">6,000.00</td><td class="r">1,500.00</td><td class="r">4,500.00</td></tr>
+   <tr><td>CN-2026-0109<small>Joy Ann Reyes · P4410972</small></td><td class="r">3,750.00</td><td class="r">—</td><td class="r">3,750.00</td></tr></tbody>
+   <tfoot><tr><td>Total (SAR)</td><td class="r">9,750.00</td><td class="r">1,500.00</td><td class="r">8,250.00</td></tr></tfoot></table>
+   <p class="sp-doc-n"><b>Offset:</b> CN-2026-0101 — deportation within warranty (Kristine Lopez, P3620194) · SAR 1,500.00<br><b>USD equivalent (reference):</b> $ 2,200.00 at 3.75<br><b>Balance after this payment:</b> SAR 375.00 due to you</p>
+   <div class="sp-doc-f"><span>Prepared by: Sara Al-Qahtani</span><span>Please confirm receipt via the agent portal.</span></div></div>`,
+  B("primary","send","إرسال للوكيل")+B("ghost","printer","طباعة")+B("ghost","file-text","PDF")+B("ghost","","إغلاق","data-rq-x"))}
+ ${DR("spPrint","الطباعة والتصدير","PLATINUM BROTHERS · 01 أكتوبر – 30 نوفمبر",
+  BOX("file-stack","المحتوى",`<div class="rq-pad sp-opts">${[["كشف حساب الوكيل",1,"كل الحركات بالرصيد الجاري"],["المستحقات المفتوحة",0,"العقود التي عليها متبقٍ وما على الوكيل"],["الدفعات السابقة",0,"كل دفعة ببنودها وسنداتها"],["أعمار المستحقات",0,"0–30 · 31–60 · 61–90 · +90"],["أرصدة كل الوكلاء",0,"جدول «كل الوكلاء»"],["Payment Advice",0,"إشعار دفعة بالإنجليزي"]].map(o=>`<label class="sp-opt"><input type="radio" name="spdoc" ${o[1]?"checked":""}><span><b>${o[0]}</b><small>${o[2]}</small></span></label>`).join("")}</div>`)+
+  BOX("sliders-horizontal","الخيارات",`<div class="fgrid one" style="padding:12px">${FLD("اللغة",`<div class="cx-seg2 sm rq-seg" style="margin:0"><button class="on">عربي</button><button>English</button><button>الاثنين</button></div>`)}${FLD("الفترة",SEL(["الفترة المعروضة: 01 أكتوبر – 30 نوفمبر","هذا الشهر","هذه السنة","من أول التعامل"]))}</div><div class="rq-pad sp-send" style="padding-top:0"><label><input type="checkbox" checked> البيان التفصيلي لكل حركة</label><label><input type="checkbox" checked> المعادل بالدولار (مرجعي)</label><label><input type="checkbox"> روابط المرفقات</label><label><input type="checkbox" checked> خانة توقيع المحاسب وختم المكتب</label></div>`)+
+  BOX("send","إرسال للوكيل (اختياري)",`<div class="rq-pad sp-send"><label><input type="checkbox"> بوابة الوكيل</label><label><input type="checkbox"> إيميل · <span class="num" dir="ltr">accounts@platinumbrothers.ph</span></label><label><input type="checkbox"> واتساب</label></div>`),
+  B("primary","printer","طباعة")+B("ghost","file-text","PDF")+B("ghost","file-spreadsheet","Excel")+B("ghost","send","إرسال"))}
+ ${DR("spRecon","مطابقة الرصيد مع الوكيل","يرسل للوكيل رصيده بتاريخ، فيوافق أو يعترض بالفرق",
+  BOX("scale","طلب مطابقة جديد",`<div class="fgrid one" style="padding:12px">${FLD("الرصيد بتاريخ",INP("","2026-11-30",1),1)}${FLD("الرصيد المرسل",`<input class="num" dir="ltr" value="13,000.00 SAR — due to agent" readonly>`,0,"يُحسب من كشف الحساب حتى التاريخ")}${FLD("يُرسل عبر",SEL(["بوابة الوكيل + إيميل","بوابة الوكيل فقط","إيميل فقط"]))}${FLD("رسالة",`<textarea rows="2">Please confirm your balance with us as of 30 Nov 2026.</textarea>`)}</div>`)+
+  BOX("history","المطابقات السابقة",`<div class="sp-rls">${[["31 أكتوبر","375.00","g","وافق الوكيل","02 نوفمبر"],["30 سبتمبر","6,000.00","a","اعترض · فرق 1,250","«دفعة PAY-0027 لم تصلنا» — حُلّت: وصلت 03 أكتوبر"],["31 أغسطس","11,250.00","g","وافق الوكيل","04 سبتمبر"]].map(x=>`<div class="sp-rc"><div><b>${x[0]}</b><small class="num">${x[1]} ر.س</small></div><div>${TAG(x[2],x[3])}<small>${x[4]}</small></div></div>`).join("")}</div>`),
+  B("primary","send","إرسال طلب المطابقة")+B("ghost","printer","طباعة كشف المطابقة")+B("ghost","","إغلاق","data-rq-x"))}
+ ${DR("spAlerts","التنبيهات","ما يُنبَّه عليه في دفعات الوكلاء ومن يستلمه",
+  BOX("bell-ring","التنبيهات الحالية",`<div class="sp-rls">${[["a","clock-alert","مستحق متأخر 33 يوماً","CN-2026-0109 · 1,875.00 ر.س · PLATINUM BROTHERS"],["r","hourglass","مطالبة لم تُخصم منذ 40 يوماً","ترحيل 0101 · 1,500.00 ر.س"],["r","clock-alert","مستحقات متأخرة أكثر من 60 يوماً","NAIROBI LINK · 4,500.00 ر.س"]].map(x=>`<div class="sp-rc"><div class="sp-al ${x[0]}" style="border:0;padding:0;background:none">${X(x[1])}<span><b>${x[2]}</b><small>${x[3]}</small></span></div></div>`).join("")}</div>`)+
+  BOX("settings-2","الإعدادات",`<div class="fgrid one" style="padding:12px">${FLD("نبّه عن المستحق المتأخر بعد",`<input class="num" dir="ltr" value="30">`,0,"يوماً من فاتورة الوكيل")}${FLD("نبّه عن المطالبة غير المخصومة بعد",`<input class="num" dir="ltr" value="30">`,0,"يوماً من تسجيلها")}${FLD("ذكّر بمطابقة الرصيد",SEL(["آخر كل شهر","كل 3 أشهر","لا"]))}${FLD("يستلمها",SEL(["المحاسب + مدير المالية","مدير المالية فقط","كل من له صلاحية دفعات الوكلاء"]))}</div><div class="rq-pad sp-send" style="padding-top:0"><label><input type="checkbox" checked> إشعار في النظام</label><label><input type="checkbox" checked> ملخص يومي بالإيميل</label><label><input type="checkbox" checked> منع تسجيل حوالة برقم مستخدم من قبل</label><label><input type="checkbox" checked> تنبيه إذا العقد في دفعة خلال آخر 24 ساعة</label></div>`),
+  B("primary","check","حفظ")+B("ghost","","إغلاق","data-rq-x"))}`};
 
 /* =====================================================================
    14) arrivals — ReportController::arrivals + documentDelivery
@@ -8882,7 +8974,7 @@ function calc(){
   if(!c.checked){e.hidden=true;i.classList.remove("err");return}
   const v=pf(i.value),over=v>+r.dataset.rem+0.001;e.hidden=!over;i.classList.toggle("err",over);bad=bad||over;add(v)}));
  const net=due-chg;
- setT("due",f(due));setT("due2",f(due));setT("chg",f(chg));setT("chg2",f(chg));setT("net",f(Math.max(net,0)));setT("ndue",nd);setT("nchg",nc);
+ setT("due",f(due));setT("due2",f(due));setT("chg",f(chg));setT("chg2",f(chg));setT("net",f(Math.max(net,0)));setT("usd",Number(Math.max(net,0)/3.75).toLocaleString("en-US",{maximumFractionDigits:2}));setT("ndue",nd);setT("nchg",nc);
  const w=document.querySelector("[data-sp-warn]");if(w)w.hidden=!(net<0);
  const tr=document.querySelector("[data-sp-transfer]");if(tr&&mode()==="manual")tr.value=f(Math.max(net,0));
  const btn=document.querySelector("[data-sp-review]");if(btn)btn.disabled=bad||net<0||nd===0;
@@ -8900,7 +8992,26 @@ function review(){
  body.innerHTML=`<div class="rq-box"><h4>صافي الحوالة</h4><div class="rq-fx"><div><span>المستحقات المسددة (${dues.length} عقود)</span><b>${M(tot)}</b></div><div><span>المقاصة (${chg.map(c=>c.why+" "+c.cn.slice(-4)).join("، ")||"—"})</span><b>− ${M(cs)}</b></div><div class="tot"><span>يُحوَّل للوكيل</span><b>${M(tot-cs)}</b></div></div></div>
  <div class="rq-box"><h4>توزيع الدفعة على العقود</h4><div class="sp-rls">${lines}</div><p class="sp-mini">المقاصة تُوزَّع على العقود من الأقدم. عقد مسدد بالمقاصة بالكامل لا يُنشأ له سند صرف.</p></div>`;
  if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}});
+ const ref=(document.querySelector("[data-sp-ref]")||{}).value||"",used=USED[ref.trim()];
+ const ck=[[used?"no":"ok",used?`رقم الحوالة ${ref} مستخدم في ${used}`:"رقم الحوالة غير مستخدم من قبل",used?"غيّر الرقم أو تأكد أنها حوالة جديدة":""],
+  ["ok","لا عقد من المحددة في دفعة خلال آخر 24 ساعة",""],["ok","لا مبلغ يتجاوز المتبقي على عقده",""],
+  ["wait","إيصال التحويل وفاتورة الوكيل","يجب إرفاقهما قبل التسجيل"]];
+ const cb=document.querySelector("[data-sp-checks]");if(cb)cb.innerHTML=`<div class="rq-chk">${ck.map(r=>`<div class="${r[0]}"><i data-lucide="${r[0]==="ok"?"circle-check":r[0]==="no"?"circle-x":"clock"}"></i><div><b>${r[1]}</b>${r[2]?`<small>${r[2]}</small>`:""}</div></div>`).join("")}</div>`;
+ if(window.lucide)lucide.createIcons({attrs:{"stroke-width":1.8}});
 }
+const USED={"448812":"PAY-0031 · 28 أكتوبر","552190":"PAY-0034 · 20 نوفمبر","447120":"PAY-0029 · 12 أكتوبر (ملغاة)"};
+const QD=()=>window.SPQ_DATA||[];
+document.addEventListener("input",e=>{
+ if(e.target.matches("[data-sp-ref]")){const w=document.querySelector("[data-sp-refwarn]"),u=USED[e.target.value.trim()];if(w){w.hidden=!u;if(u)w.querySelector("span").textContent=`رقم الحوالة مستخدم من قبل في ${u}. لا تُسجَّل حوالة برقم مكرر.`}return}
+ if(!e.target.matches("[data-sp-q]"))return;
+ const q=e.target.value.trim().toLowerCase(),box=document.querySelector("[data-sp-qres]");if(!box)return;
+ if(q.length<2){box.hidden=true;return}
+ const hits=QD().filter(r=>(r[0]+" "+r[1]+" "+r[2]+" CN-2026-"+r[2]+" "+r[3]).toLowerCase().includes(q));
+ const M=v=>`<span class="num">${f(v)}</span> <small class="cur">ر.س</small>`;
+ box.innerHTML=hits.length?hits.map(r=>{const rem=r[5]-r[6];return `<div class="sp-qr"><div class="sp-qr-w"><b>${r[0]}</b><small><span class="num">${r[1]}</span> · <span class="num">CN-2026-${r[2]}</span> · ${r[3]}</small><small>${r[4]}</small></div><div><span>المستحق للوكيل</span><b>${M(r[5])}</b></div><div><span>سددنا</span><b class="g">${M(r[6])}</b></div><div><span>المتبقي</span><b class="${rem?"a":""}">${rem?M(rem):"مسدَّد بالكامل"}</b></div><div class="sp-qr-p"><span>الدفعات</span>${r[7]?`<a href="#" data-rq-open="spBatch" class="num">${r[7]}</a>`:'<span class="rq-dim">لا دفعات بعد</span>'}</div></div>`}).join(""):`<div class="sp-qe">لا نتيجة لـ «${e.target.value}»</div>`;
+ box.hidden=false;
+});
+document.addEventListener("click",e=>{const b=document.querySelector("[data-sp-qres]");if(b&&!b.hidden&&!e.target.closest(".sp-qwrap"))b.hidden=true});
 document.addEventListener("change",e=>{
  const a=e.target.closest("[data-sp-all]");
  if(a){rows(a.dataset.spAll).forEach(r=>{const c=r.querySelector("[data-sp-c]");if(c.checked!==a.checked){c.checked=a.checked;c.dispatchEvent(new Event("change",{bubbles:true}))}});return}
@@ -8914,6 +9025,12 @@ document.addEventListener("input",e=>{
  if(e.target.matches(".sp-amt")){if(mode()==="auto"&&e.target.closest('[data-sp-row="chg"]'))auto();calc();return}
  if(e.target.matches("[data-sp-transfer]")&&mode()==="auto"){auto();calc()}
 });
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.spMamt;if(!k)return;const v=pf(e.target.value);
+ document.querySelectorAll(`[data-sp-mt="${k}"]`).forEach(x=>x.textContent=f(v));document.querySelectorAll(`[data-sp-ma="${k}"]`).forEach(x=>x.textContent=f(13000+(k==="due"?v:-v)))});
+document.addEventListener("focusout",e=>{if(e.target.matches("[data-sp-mamt]")&&e.target.value)e.target.value=f(pf(e.target.value))});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-sp-type]");if(!t)return;
+ document.querySelectorAll("[data-sp-type]").forEach(b=>b.classList.toggle("on",b===t));
+ document.querySelectorAll("[data-sp-tp]").forEach(p=>p.hidden=p.dataset.spTp!==t.dataset.spType)});
 document.addEventListener("focusout",e=>{if(e.target.matches(".sp-amt,[data-sp-transfer]")&&!e.target.readOnly)e.target.value=f(pf(e.target.value))});
 document.addEventListener("click",e=>{
  const m=e.target.closest("[data-sp-mode]");

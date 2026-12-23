@@ -1479,6 +1479,11 @@
       "title": "بوابة الوكيل — الفواتير"
     },
     {
+      "id": "agent-account",
+      "file": "agent/account.html",
+      "title": "بوابة الوكيل — حسابي"
+    },
+    {
       "id": "agent-notifications",
       "file": "agent/notifications.html",
       "title": "بوابة الوكيل — الإشعارات"

@@ -40,7 +40,8 @@
       { id: 'contracts',  href: 'contracts.html',  icon: 'file-text',  label: { ar: 'العقود', en: 'Contracts' }, route: 'agent.contracts.index', count: 3 },
       { id: 'tracking',   href: 'tracking.html',   icon: 'route',      label: { ar: 'تتبع إجراءات الفلبين', en: 'Philippines tracking' }, route: 'agent.philippines-tracking.index' },
       { id: 'dispatches', href: 'dispatches.html', icon: 'send',       label: { ar: 'الإرساليات', en: 'Dispatches' }, route: 'agent.dispatches.index' },
-      { id: 'invoices',   href: 'invoices.html',   icon: 'receipt',    label: { ar: 'الفواتير', en: 'Invoices' }, route: 'agent.invoices.index' }
+      { id: 'invoices',   href: 'invoices.html',   icon: 'receipt',    label: { ar: 'الفواتير', en: 'Invoices' }, route: 'agent.invoices.index' },
+      { id: 'account',    href: 'account.html',    icon: 'wallet',     label: { ar: 'حسابي', en: 'My account' }, route: 'agent.account.index', count: 1, tone: 'red' }
     ]},
     { id: 'follow', icon: 'messages-square', label: { ar: 'المتابعة', en: 'Follow-up' }, desc: { ar: 'الشكاوى والإشعارات من مكتب الاستقدام', en: 'Complaints and notices from the recruitment office' }, items: [
       { id: 'complaints',    href: 'complaints.html',    icon: 'message-square-warning', label: { ar: 'الشكاوى', en: 'Complaints' }, route: 'agent.complaints.index', count: 1 },

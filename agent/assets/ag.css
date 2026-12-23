@@ -560,3 +560,14 @@ body[dir="ltr"] .ag-table tr.is-bad td:first-child { box-shadow: inset 3px 0 0 v
 .ag-track { min-width: 250px; }
 .ag-pct { min-width: 96px; }
 .ag-table .ag-locked { white-space: normal; }
+
+/* v2.07 — حسابي */
+.ag-page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ag-recon{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 18px;border-inline-start:4px solid var(--amber,#d68a00);margin-bottom:16px}
+.ag-recon-b{display:flex;gap:12px;align-items:center}
+.ag-recon-b b{display:block;font-size:14.5px}
+.ag-recon-b small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.ag-recon-a{display:flex;gap:8px}
+.ag-recon-f{flex-basis:100%;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}
+.ag-recon-f[hidden]{display:none}
+.ag-table td small{display:block;color:var(--muted);font-size:11.5px}
