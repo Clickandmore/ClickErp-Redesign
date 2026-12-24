@@ -8658,3 +8658,11 @@ small.sp-usd{display:block;font-size:11px;color:#8a95a8;font-weight:500;margin-t
 .sp-src small{display:block;color:var(--muted,#6b7280);margin-top:2px}
 .sp-pad{padding:10px 14px;margin:0;display:flex;gap:6px;align-items:flex-start}
 .sp-pad svg{width:14px;height:14px;flex:none;margin-top:2px}
+.sp-start{display:flex;align-items:center;gap:14px;padding:12px 16px;margin:0 0 12px}
+.sp-start>div:nth-child(2){flex:1;min-width:0}
+.sp-start b{display:block}
+.sp-start small{display:block;color:var(--muted,#6b7280);margin-top:2px;line-height:1.6}
+.sp-start-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--navy-soft);flex:none}
+.sp-start-ic svg{width:18px;height:18px}
+.sp-start-v{text-align:end;white-space:nowrap}
+.sp-start-v>span{display:block;font-size:12px;color:var(--muted,#6b7280)}

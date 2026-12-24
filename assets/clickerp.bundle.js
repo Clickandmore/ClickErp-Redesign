@@ -8728,6 +8728,7 @@ S.supplierPayments=()=>{spRun=0;return `
   <div class="sp-al n">${X("scale")}<span><b>آخر مطابقة رصيد: 31 أكتوبر</b><small>وافق الوكيل · المطابقة القادمة 30 نوفمبر</small></span></div>
   <button class="btn btn-ghost sm" data-rq-open="spAlerts">${X("settings-2")}إعدادات التنبيهات</button>
  </div>
+ <div class="card sp-start"><span class="sp-start-ic">${X("calendar-check")}</span><div><b>السداد على العقود يبدأ من <span class="num">01 أكتوبر 2026</span></b><small>ما قبل هذا التاريخ سطر واحد «رصيد سابق غير موزَّع على العقود» = رصيد حساب الوكيل يومها، لأن دفعات ما قبله قيود يدوية غير مربوطة بعقود.</small></div><div class="sp-start-v"><span>الرصيد السابق</span>${M("6,000.00")}<small>${TAG("g","سُدِّد بالكامل")} PAY-0031</small></div>${B("ghost","settings-2","تاريخ البدء",'data-rq-open="spStart"')}</div>
  ${NEXT("","info",`<b>عقدان لهذا الوكيل لهما إرسالية بلا فاتورة مورد مثبتة</b> (<span class="num">CN-2026-0120 · 0121</span>) — لا يظهران هنا قبل إثبات فاتورة المورد عليهما.`,B("ghost","send","فواتير الموردين",'data-go="dispatches"'))}
  <div class="sp-grid">
   <div class="sp-main">
@@ -8836,6 +8837,12 @@ S.supplierPayments=()=>{spRun=0;return `
   BOX("paperclip","المرفقات",`<div class="rq-pad sp-att"><a href="#">${X("receipt")}إيصال التحويل.pdf</a><a href="#">${X("file-text")}فاتورة الوكيل OCT-26.pdf</a></div>`),
   BOX("send","إشعار الوكيل",`<div class="rq-pad sp-att"><span>${TAG("g","أُرسل")} بوابة الوكيل وإيميل · 28 أكتوبر 14:05</span><span>${TAG("n","قرأه الوكيل")} 28 أكتوبر 16:40</span></div>`),
   B("ghost","file-output","Payment Advice",'data-rq-open="spAdvice"')+B("ghost","printer","طباعة",'data-rq-open="spPrint"')+B("ghost","ban","إلغاء الدفعة",'data-rq-open="spCancel"')+B("ghost","","إغلاق","data-rq-x"))}
+ ${DR("spStart","تاريخ بدء السداد على العقود","يُحدَّد مرة واحدة عند تفعيل «السداد المربوط بالعقد»",
+  NEXT("","shield-check","<b>لماذا؟</b> الدفعات القديمة للوكلاء قيود يدوية لا يُعرف أي عقد سددت. بدون تاريخ بدء ستظهر كل العقود القديمة «غير مسدَّدة» بكامل فاتورتها.")+
+  BOX("calendar","التاريخ",`<div class="fgrid one" style="padding:12px">${FLD("تاريخ البدء",INP("","2026-10-01",1,"date"),1)}<p class="sp-mini">العقود التي أُثبتت فاتورة وكيلها من هذا التاريخ تظهر عقداً عقداً. ما قبله يظهر رصيداً سابقاً واحداً لكل وكيل.</p></div>`)+
+  BOX("calculator","الأثر على الوكلاء في هذا التاريخ",`<div class="sp-rls">${[["PLATINUM BROTHERS","6,000.00","مستحق للوكيل"],["SUPREME LINK","2,700.00","مستحق للوكيل"],["NAIROBI LINK","0.00","لا رصيد"],["STAR GLOBAL","1,125.00 −","على الوكيل"]].map(r=>`<div class="sp-rl"><div><b>${r[0]}</b><small>رصيد حساب الوكيل يوم 30 سبتمبر</small></div><div><span>رصيد سابق</span><b class="num">${r[1]}</b></div><div><span></span>${r[2]}</div></div>`).join("")}</div>`)+
+  NEXT("","triangle-alert","تغيير التاريخ بعد تسجيل دفعات على العقود غير مسموح، حتى لا تتغير أرصدة مسدَّدة."),
+  B("primary","check","حفظ")+B("ghost","","رجوع","data-rq-x"))}
  ${DR("spCancel","إلغاء دفعة","تُعكس سندات الصرف وقيد المقاصة وتعود المبالغ متبقية على العقود",
   NEXT("","triangle-alert","<b>لا يمكن التراجع عن الإلغاء.</b> المطالبات المخصومة في هذه الدفعة تعود «غير مخصومة».")+
   BOX("message-square","سبب الإلغاء",`<div class="fgrid one" style="padding:12px">${FLD("السبب",`<textarea rows="3" placeholder="مثال: رقم الحوالة خاطئ"></textarea>`,1)}</div>`),
