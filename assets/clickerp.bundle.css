@@ -8651,3 +8651,10 @@ small.sp-usd{display:block;font-size:11px;color:#8a95a8;font-weight:500;margin-t
 .sp-opt input{flex:none;width:16px;height:16px}
 .sp-opt>span{flex:1;display:block;text-align:start;min-width:0}
 .sp-opt>span b{display:block}
+/* v2.08 — agent payments: charge source, offset entry */
+.sp-ic.off{background:var(--blue-soft,#e8f0fe);color:var(--blue,#2563eb)}
+.sp-src a{display:inline-flex;align-items:center;gap:4px;color:var(--pri,#2563eb);font-weight:600}
+.sp-src a svg{width:13px;height:13px}
+.sp-src small{display:block;color:var(--muted,#6b7280);margin-top:2px}
+.sp-pad{padding:10px 14px;margin:0;display:flex;gap:6px;align-items:flex-start}
+.sp-pad svg{width:14px;height:14px;flex:none;margin-top:2px}
